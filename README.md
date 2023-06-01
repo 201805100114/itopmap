@@ -9,13 +9,18 @@
 ```bash
 python --version
 ```
+
 2. 安装完 Python 之后，需要安装这个项目所需的其余 Python 包。可以通过以下命令安装：
+
 ```bash
 pip install -r requirements.txt
 ```
+
 3. 在成功安装所有必要的 Python 包后，您可以运行以下命令启动后端：
+
 ```bash
 flask run --host 0.0.0.0:3000
 ```
+
 如果没有出现错误信息，后端已经成功启动！
 
