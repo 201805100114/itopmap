@@ -25,5 +25,5 @@ class Account(Resource):
     def get(self):
         sdk: CasdoorSDK = current_app.config.get('CASDOOR_SDK')
         user = session.get('casdoorUser')
-        print(user)
+        print("account.py user",user)
         return jsonify({'status': 'ok', 'data': sdk.get_user(user['name'])})

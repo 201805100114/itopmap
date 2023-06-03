@@ -26,13 +26,15 @@ class SignIn(Resource):
         parser.add_argument('code', required=True, location='args')
         parser.add_argument('state', required=True, location='args')
         args = parser.parse_args()
-        print(args)
+        print("login.py args", args)
         code = args['code']
         state = args['state']
 
         sdk: CasdoorSDK = current_app.config.get('CASDOOR_SDK')
         token = sdk.get_oauth_token(code)
+        print("login.py token",token)
         user = sdk.parse_jwt_token(token)
+        print("login.py user",user)
         session['casdoorUser'] = user
 
         return jsonify({'status': 'ok'})
