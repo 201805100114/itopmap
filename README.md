@@ -4,22 +4,34 @@
 
 ## 安装指南
 
-1. 首先，您需要在您的计算机上安装 Python。如果您还没有安装 Python，可以在 [Python 官方网站](https://www.python.org/) 下载并安装。安装完成后，您可以使用以下命令确认 Python 已经成功安装：
+### 克隆本仓库
+
+```bash
+git clone https://git.itopmap.com:300/iTopmap/itopmap-order-system-vue3-vuetify3-server.git
+```
+
+### 进入目录
+
+```bash
+cd itopmap-order-system-vue3-vuetify3-server
+```
+
+首先，您需要在您的计算机上安装 Python。如果您还没有安装 Python，可以在 [Python 官方网站](https://www.python.org/) 下载并安装。安装完成后，您可以使用以下命令确认 Python 已经成功安装：
 
 ```bash
 python --version
 ```
 
-2. 安装完 Python 之后，需要安装这个项目所需的其余 Python 包。可以通过以下命令安装：
+安装完 Python 之后，需要安装这个项目所需的其余 Python 包。可以通过以下命令安装：
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. 在成功安装所有必要的 Python 包后，您可以运行以下命令启动后端：
+在成功安装所有必要的 Python 包后，您可以运行以下命令启动后端：
 
 ```bash
-flask run --host 0.0.0.0:5000
+flask run --host 0.0.0.0
 ```
 
 如果没有出现错误信息，后端已经成功启动！
