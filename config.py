@@ -66,5 +66,10 @@ class Config:
     )
     '''
     #REDIRECT_URI = 'http://42.193.189.65:5000/api/signin'
-    SECRET_TYPE = 'filesystem'
-    SECRET_KEY = os.urandom(24)
+    #SECRET_TYPE = 'filesystem'
+    SECRET_KEY = b'_5#y2L"F4Q8z\n\xec]/'
+    SESSION_COOKIE_SAMESITE='None'
+    SESSION_COOKIE_SECURE=True
+    JWT_SECRET_KEY = 'itopmapkey'
+    SQLALCHEMY_DATABASE_URI = 'postgresql://postgres:vaoMjU%RB6yYQb@localhost:5432/itopmap'
+    SQLALCHEMY_TRACK_MODIFICATIONS = False

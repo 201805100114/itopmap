@@ -16,8 +16,11 @@ from flask import Blueprint
 from flask_restful import Api
 
 from .account import Account
+from .article import ArticleAPI
 from .index import Index
 from .login import SignIn, ToLogin, SignOut
+from .changepassword import ChangePassword
+from .updateaccount import UpdateAccount
 
 api_blueprint = Blueprint('api', __name__)
 api = Api(api_blueprint)
@@ -27,3 +30,6 @@ api.add_resource(SignIn, '/api/signin')
 api.add_resource(ToLogin, '/toLogin')
 api.add_resource(SignOut, '/api/signout')
 api.add_resource(Account, '/api/get-account')
+api.add_resource(ArticleAPI, '/api/get-article')
+api.add_resource(ChangePassword, '/api/change-password')
+api.add_resource(UpdateAccount, '/api/update-account')
