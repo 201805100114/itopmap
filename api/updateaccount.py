@@ -1,5 +1,7 @@
 from flask import current_app, request, jsonify
 from flask_restful import Resource
+from flask_jwt_extended import jwt_required, get_jwt_identity
+
 class User:
     def __init__(self):
         self.address = ["string"]
@@ -40,26 +42,14 @@ class User:
         return self.__dict__
         
 class UpdateAccount(Resource):
+    @jwt_required()
     def post(self):
-        """
-        处理用户更新的POST请求
-        """
-        # 从当前的Flask请求中获取用户信息
+        current_user = get_jwt_identity()
         user_data = request.json
-        print('updateaccount.py',user_data)
-
-        # 根据接收到的信息实例化User对象
-        user = User()
-        for key, value in user_data.items():
-            if hasattr(user, key):
-                setattr(user, key, value)
-
-        # 使用sdk来更新用户信息
-        sdk: CasdoorSDK = current_app.config.get('CASDOOR_SDK')
-        response = sdk.modify_user('update-user', user)
-        print("updateaccount.py response", response)
-        # 返回响应
+        
+        sdk = current_app.config.get('CASDOOR_SDK')
+        response = sdk.modify_user('update-user', user_data)
+        
         if response.status_code == 200:
-            return jsonify({'status': 'ok', 'message': '用户信息已更新'})
-        else:
-            return jsonify({'status': 'error', 'message': '更新失败'})
+            return jsonify({'status': 'ok'})
+        return jsonify({'status': 'error'})

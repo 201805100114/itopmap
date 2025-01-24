@@ -7,9 +7,9 @@ from flask_jwt_extended import (
     jwt_required,
     get_jwt_identity,
 )
+
 # 获取当前用户的代理对象
 current_user = LocalProxy(lambda: get_jwt_identity())
-
 
 class SignIn(Resource):
     def post(self):
@@ -18,35 +18,22 @@ class SignIn(Resource):
         parser.add_argument('state', required=True, location='args')
         args = parser.parse_args()
         
-        print("login.py args", args)
-        
-        code = args['code']
-        state = args['state']
-
-        sdk: CasdoorSDK = current_app.config.get('CASDOOR_SDK')
-        token = sdk.get_oauth_token(code)
-        
-        print("login.py token", token)
-        
+        sdk = current_app.config.get('CASDOOR_SDK')
+        token = sdk.get_oauth_token(args['code'])
         user = sdk.parse_jwt_token(token)
-        
-        print("login.py user", user)
-        
-        session['casdoorUser'] = user
-        # 创建JWT并将用户信息作为identity存储在其中
+        # 创建JWT token
         access_token = create_access_token(identity=user)
-        # 创建响应对象并设置cookie
-        response = make_response(jsonify({'status': 'ok', 'token': access_token}))
-        response.set_cookie('cookie_name', 'cookie_value', max_age=3600, samesite='None', secure=True) # 设置一个小时的cookie
-        return response
-
+        
+        return jsonify({
+            'status': 'ok',
+            'access_token': access_token
+        })
 
 class SignOut(Resource):
     @jwt_required()
     def post(self):
-        return jsonify({
-            'status': 'ok'
-        })
+        # JWT实现中,登出主要是前端删除token
+        return jsonify({'status': 'ok'})
 
 
 class ToLogin(Resource):

@@ -48,25 +48,13 @@ nCCJHBcAyFnm1hdvdwEdH33jDBjNB6ciotJZrf/3VYaIWSalADosHAgMWfXuWP+h
 
 class Config:
     CASDOOR_SDK = CasdoorSDK(
-        endpoint='http://casdoorserver.itopmap.com',
+        endpoint='http://auth.itopmap.com',
         client_id='d3f549b877669954454d',
         client_secret='623e7db5227fd7d6d029f1a1a9cec7489c2d2418',
         certificate=certificate,
         org_name='organization_itopmap',
         application_name='application_itopmap',
     )
-    '''
-    CASDOOR_SDK = CasdoorSDK(
-        endpoint='https://door.casdoor.com',
-        client_id='294b09fbc17f95daf2fe',
-        client_secret='dd8982f7046ccba1bbd7851d5c1ece4e52bf039d',
-        certificate=certificate,
-        org_name='casbin',
-        application_name='app-vue-python-example',
-    )
-    '''
-    #REDIRECT_URI = 'http://42.193.189.65:5000/api/signin'
-    #SECRET_TYPE = 'filesystem'
     SECRET_KEY = b'_5#y2L"F4Q8z\n\xec]/'
     SESSION_COOKIE_SAMESITE='None'
     SESSION_COOKIE_SECURE=True
