@@ -7,46 +7,47 @@ from flask_jwt_extended import (
     jwt_required,
     get_jwt_identity,
 )
-# 获取当前用户的代理对象
-current_user = LocalProxy(lambda: get_jwt_identity())
 
+def parse_error(json_string):
+    if 'error_description' not in json_string:
+        return None, None
 
+    try:
+        data = json.loads(json_string)
+        error = data.get('error', None)
+        error_description = data.get('error_description', None)
+        return error, error_description
+    except json.JSONDecodeError:
+        return "JSONDecodeError", f"the input is not valid JSON:{json_string}"
+        
+        
 class SignIn(Resource):
     def post(self):
         parser = reqparse.RequestParser()
         parser.add_argument('code', required=True, location='args')
         parser.add_argument('state', required=True, location='args')
         args = parser.parse_args()
-        
-        print("login.py args", args)
-        
         code = args['code']
         state = args['state']
-
-        sdk: CasdoorSDK = current_app.config.get('CASDOOR_SDK')
+        
+        sdk = current_app.config.get('CASDOOR_SDK')
         token = sdk.get_oauth_token(code)
+        print("token",token)
         
-        print("login.py token", token)
-        
+        err, error_description = parse_error(str(token));
+        if err is not None:
+            return jsonify({'status': 'error', 'msg': f"{err}: {error_description}"})
         user = sdk.parse_jwt_token(token)
-        
-        print("login.py user", user)
-        
+        print('user',user)
         session['casdoorUser'] = user
-        # 创建JWT并将用户信息作为identity存储在其中
-        access_token = create_access_token(identity=user)
-        # 创建响应对象并设置cookie
-        response = make_response(jsonify({'status': 'ok', 'token': access_token}))
-        response.set_cookie('cookie_name', 'cookie_value', max_age=3600, samesite='None', secure=True) # 设置一个小时的cookie
-        return response
-
+        
+        return jsonify({'status': 'ok'})
 
 class SignOut(Resource):
     @jwt_required()
     def post(self):
-        return jsonify({
-            'status': 'ok'
-        })
+        # JWT实现中,登出主要是前端删除token
+        return jsonify({'status': 'ok'})
 
 
 class ToLogin(Resource):

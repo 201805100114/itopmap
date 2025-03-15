@@ -56,7 +56,7 @@ class UpdateAccount(Resource):
 
         # 使用sdk来更新用户信息
         sdk: CasdoorSDK = current_app.config.get('CASDOOR_SDK')
-        response = sdk.modify_user('update-user', user)
+        response = sdk.modify_user('update-user', to_dict(user))
         print("updateaccount.py response", response)
         # 返回响应
         if response.status_code == 200:
