@@ -48,7 +48,7 @@ nCCJHBcAyFnm1hdvdwEdH33jDBjNB6ciotJZrf/3VYaIWSalADosHAgMWfXuWP+h
 
 class Config:
     CASDOOR_SDK = CasdoorSDK(
-        endpoint='http://auth.itopmap.com',
+        endpoint='https://auth.itopmap.com',
         client_id='d3f549b877669954454d',
         client_secret='623e7db5227fd7d6d029f1a1a9cec7489c2d2418',
         certificate=certificate,

@@ -46,10 +46,20 @@ class UpdateAccount(Resource):
     def post(self):
         current_user = get_jwt_identity()
         user_data = request.json
-        
-        sdk = current_app.config.get('CASDOOR_SDK')
-        response = sdk.modify_user('update-user', user_data)
-        
+        print('updateaccount.py',user_data)
+
+        # 根据接收到的信息实例化User对象
+        user = User()
+        for key, value in user_data.items():
+            if hasattr(user, key):
+                setattr(user, key, value)
+
+        # 使用sdk来更新用户信息
+        sdk: CasdoorSDK = current_app.config.get('CASDOOR_SDK')
+        response = sdk.modify_user('update-user', to_dict(user))
+        print("updateaccount.py response", response)
+        # 返回响应
         if response.status_code == 200:
-            return jsonify({'status': 'ok'})
-        return jsonify({'status': 'error'})
+            return jsonify({'status': 'ok', 'message': '用户信息已更新'})
+        else:
+            return jsonify({'status': 'error', 'message': '更新失败'})

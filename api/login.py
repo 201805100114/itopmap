@@ -8,26 +8,40 @@ from flask_jwt_extended import (
     get_jwt_identity,
 )
 
-# 获取当前用户的代理对象
-current_user = LocalProxy(lambda: get_jwt_identity())
+def parse_error(json_string):
+    if 'error_description' not in json_string:
+        return None, None
 
+    try:
+        data = json.loads(json_string)
+        error = data.get('error', None)
+        error_description = data.get('error_description', None)
+        return error, error_description
+    except json.JSONDecodeError:
+        return "JSONDecodeError", f"the input is not valid JSON:{json_string}"
+        
+        
 class SignIn(Resource):
     def post(self):
         parser = reqparse.RequestParser()
         parser.add_argument('code', required=True, location='args')
         parser.add_argument('state', required=True, location='args')
         args = parser.parse_args()
+        code = args['code']
+        state = args['state']
         
         sdk = current_app.config.get('CASDOOR_SDK')
-        token = sdk.get_oauth_token(args['code'])
-        user = sdk.parse_jwt_token(token)
-        # 创建JWT token
-        access_token = create_access_token(identity=user)
+        token = sdk.get_oauth_token(code)
+        print("token",token)
         
-        return jsonify({
-            'status': 'ok',
-            'access_token': access_token
-        })
+        err, error_description = parse_error(str(token));
+        if err is not None:
+            return jsonify({'status': 'error', 'msg': f"{err}: {error_description}"})
+        user = sdk.parse_jwt_token(token)
+        print('user',user)
+        session['casdoorUser'] = user
+        
+        return jsonify({'status': 'ok'})
 
 class SignOut(Resource):
     @jwt_required()

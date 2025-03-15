@@ -2,9 +2,10 @@
 .vscode/
 .venv*/
 venv*/
-__pycache__/
 dist/
 .coverage*
 htmlcov/
 .tox/
 docs/_build/
+__pycache__/
+api/__pycache__/
