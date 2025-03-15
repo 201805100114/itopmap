@@ -1,5 +1,7 @@
 from flask import current_app, request, jsonify
 from flask_restful import Resource
+from flask_jwt_extended import jwt_required, get_jwt_identity
+
 class User:
     def __init__(self):
         self.address = ["string"]
@@ -40,11 +42,9 @@ class User:
         return self.__dict__
         
 class UpdateAccount(Resource):
+    @jwt_required()
     def post(self):
-        """
-        处理用户更新的POST请求
-        """
-        # 从当前的Flask请求中获取用户信息
+        current_user = get_jwt_identity()
         user_data = request.json
         print('updateaccount.py',user_data)
 
