@@ -9,3 +9,5 @@ htmlcov/
 docs/_build/
 __pycache__/
 api/__pycache__/
+__pycache__/
+*.pyc
