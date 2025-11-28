@@ -50,25 +50,25 @@ const MainRoutes = {
     {
       name: 'UserProfile',
       path: '/profile/UserProfileTab',
-      component: () => import('@/views/account-profile/profile/UserProfileTab.vue')
+      component: () => import('@/views/apps/account-profile/profile/UserProfileTab.vue')
     },
     //订单中心
     {
       name: 'Billing',
       path: '/profile/BillingTab',
-      component: () => import('@/views/account-profile/profile/BillingTab.vue')
+      component: () => import('@/views/apps/account-profile/profile/BillingTab.vue')
     },
     //账户安全
     {
       name: 'SecurityTab',
       path: '/profile/SecurityTab',
-      component: () => import('@/views/account-profile/profile/SecurityTab.vue')
+      component: () => import('@/views/apps/account-profile/profile/SecurityTab.vue')
     },
     //通知
     {
       name: 'NoticeTab',
       path: '/profile/NoticeTab',
-      component: () => import('@/views/account-profile/profile/NoticeTab.vue')
+      component: () => import('@/views/apps/account-profile/profile/NoticeTab.vue')
     },
     //产品说明书主页
     {

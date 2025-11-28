@@ -73,7 +73,7 @@ export default defineConfig({
     // },
     proxy: {
       '/api': {
-        target: 'https://server.itopmap.com', // 你的中继服务器地址
+        target: 'http://159.75.168.204:8000/', // 你的中继服务器地址
         changeOrigin: true,
         rewrite: path => path,
       }
