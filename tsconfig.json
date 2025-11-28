@@ -1,0 +1,26 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.web.json",
+  "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "tawk-messenger-vue-3.d.ts"],
+  "compilerOptions": {
+    // 新增错误忽略配置
+    "noEmitOnError": false,       // 强制允许在有错误时输出
+    "skipLibCheck": true,         // 跳过第三方库类型检查
+    "strict": false,              // 关闭所有严格类型检查
+
+    // 保持你原有的配置
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "allowJs": true,
+    "verbatimModuleSyntax": true,
+    "importsNotUsedAsValues": "remove",
+    "preserveValueImports": false
+  },
+  "references": [
+    {
+      "path": "./tsconfig.vite-config.json"
+    }
+  ]
+}

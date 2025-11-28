@@ -1,0 +1,255 @@
+<script lang="ts">
+import {
+    defineComponent,
+    onMounted,
+    onUnmounted,
+    ref,
+    watch,
+    nextTick
+} from "vue";
+import {
+    Map,
+    View
+} from "ol";
+import TileLayer from "ol/layer/Tile";
+import {
+    getRenderPixel
+} from "ol/render";
+import {
+    fromLonLat,
+} from "ol/proj";
+import {
+    defaults as defaultControls
+} from "ol/control";
+import * as olProj from 'ol/proj';
+import 'ol/ol.css';
+// 导入所有专题案例geoserver连接的配置
+import {
+    allUnitMapSourceInfo
+} from "./swipMapConfig";
+// 加载影像的逻辑
+import {
+    setSource
+} from './SwipMapOperation'
+import {
+    useCustomizerStore
+} from '@/stores/customizer';
+
+import type {
+    ButtonValue
+} from '@/types/map/index';
+import {
+    debounce
+} from 'lodash-es';
+
+export default defineComponent({
+    name: "SwipMap",
+    props: {
+        mapIdentifiers: {
+            type: String,
+            required: true,
+        },
+    },
+    setup(props) {
+        const customizer = useCustomizerStore();
+
+        const mapContainer = ref<HTMLDivElement | null>(null);
+        const mapContain = ref<ButtonValue | null>(null);
+
+        let clientHeight = ref<number>(0);
+        const updateClientHeight = () => {
+            const headerHeight = 64;
+            const footerHeight = 48;
+            // 添加 2px 的误差补偿
+            clientHeight.value = window.innerHeight - headerHeight - footerHeight - 2;
+        };
+
+        const debouncedRender = debounce(() => {
+            map?.render();
+        }, 50);
+
+        const swipeValue = ref(50);
+        const swipeListener = () => {
+            requestAnimationFrame(() => {
+                debouncedRender();
+            });
+        };
+
+        // 添加节流式更新
+        let lastUpdate = 0;
+        const optimizedSwipeListener = () => {
+            const now = Date.now();
+            if (now - lastUpdate > 30) { // 限制30ms更新一次
+                lastUpdate = now;
+                map?.render();
+            }
+            debouncedRender(); // 确保最后一次更新
+        };
+
+        let map: any;
+        // 根据路由获取对应专题地图的配置
+        const getMapInfo = (mapId: string) => {
+            if (!mapId) {
+                console.error('Invalid route, map identifier not found.');
+                return;
+            }
+            const mapInfo = allUnitMapSourceInfo[mapId];
+            if (!mapInfo) {
+                console.error('Invalid map identifier, map information not found.');
+                return;
+            }
+            return {
+                leftLayerSourceName: mapInfo.leftLayerSourceName,
+                rightLayerSourceName: mapInfo.rightLayerSourceName,
+                displayExtent: mapInfo.displayExtent,
+            };
+        };
+        // 添加重试状态管理
+        const retryCount = ref(0);
+        const MAX_RETRIES = 5;
+        const setMap = async () => {
+            // 当用户在案例间切换需要清空上一个map对象
+            if (map) {
+                map.getLayers().forEach(layer => layer.dispose());
+                map.setTarget(null);
+                map.dispose();
+                map = null;
+            }
+            try {
+                const mapInfo = getMapInfo(props.mapIdentifiers);
+                if (mapInfo) {
+                    const zoom = 4;
+                    const maxZoom = 22;
+                    // 同时加载左右图层
+                    const [leftLayerSource, rightLayerSource] = await Promise.all([
+                        setSource(mapInfo.leftLayerSourceName),
+                        setSource(mapInfo.rightLayerSourceName)
+                    ]);
+                    // 创建滑块左右图层
+                    const leftLayer = new TileLayer({
+                        source: leftLayerSource
+                    });
+                    const rightLayer = new TileLayer({
+                        source: rightLayerSource,
+                    });
+                    const handleLayerError = () => {
+                        if (retryCount.value < MAX_RETRIES) {
+                            retryCount.value++;
+                            setTimeout(setMap, 2000 * retryCount.value);
+                        } else {
+                            console.error('Maximum retries reached');
+                        }
+                    };
+
+                    leftLayerSource.on('error', handleLayerError);
+                    rightLayerSource.on('error', handleLayerError);
+                    let extent = mapInfo.displayExtent
+                    let center = [(extent[0] + extent[2]) / 2, (extent[1] + extent[3]) / 2]
+                    let mapContainElement;
+                    if (mapContain.value !== null) {
+                        mapContainElement = mapContain.value.$el;
+                    }
+                    map = new Map({
+                        target: mapContainElement,
+                        controls: defaultControls({
+                            attribution: false,
+                            zoom: true,
+                            rotate: false
+                        }),
+                        layers: [leftLayer, rightLayer],
+                        view: new View({
+                            center: fromLonLat(center),
+                            extent: olProj.transformExtent(extent, "EPSG:4326", "EPSG:3857"),
+                            zoom: zoom,
+                            maxZoom: maxZoom,
+                        }),
+                    });
+                    // 实现滑块滑动地图更新的效果
+                    rightLayer.on("prerender", (event) => {
+                        const ctx: any = event.context;
+                        const mapSize: any = map!.getSize();
+                        const width = mapSize[0] * (swipeValue.value / 100);
+                        const tl = getRenderPixel(event, [width, 0]);
+                        const tr = getRenderPixel(event, [mapSize[0], 0]);
+                        const bl = getRenderPixel(event, [width, mapSize[1]]);
+                        const br = getRenderPixel(event, mapSize);
+
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(tl[0], tl[1]);
+                        ctx.lineTo(bl[0], bl[1]);
+                        ctx.lineTo(br[0], br[1]);
+                        ctx.lineTo(tr[0], tr[1]);
+                        ctx.closePath();
+                        ctx.clip();
+                    });
+
+                    rightLayer.on("postrender", (event) => {
+                        const ctx: any = event.context;
+                        ctx.restore();
+                    });
+                    map!.render()
+                }
+            } catch (error) {
+                console.error('Error occurred while setting map:', error);
+            }
+
+        };
+        onMounted(async () => {
+            await updateClientHeight();
+            setMap();
+        });
+        onUnmounted(() => {
+            map.setTarget(null);
+            map.dispose();
+            map = null;
+        });
+        watch(() => props.mapIdentifiers, () => {
+            setMap();
+        });
+        watch(() => customizer.mini_sidebar, debounce(async () => {
+            await nextTick();
+            map?.updateSize();
+            debouncedRender();
+        }, 180));
+
+        const renderMap = () => {
+            map.value?.render()
+        }
+        return {
+            mapContainer,
+            swipeValue,
+            mapContain,
+            swipeListener: optimizedSwipeListener,
+            clientHeight,
+            renderMap
+        };
+    },
+});
+</script>
+
+<template>
+    <v-row>
+        <v-col cols="12">
+            <input id="swipe" type="range" min="0" max="100" step="1" v-model="swipeValue" @input="swipeListener"
+                @change="renderMap" style="width: 100%;" />
+        </v-col>
+    </v-row>
+    <v-card ref="mapContain" width="100%" :height="clientHeight" class="example-map">
+    </v-card>
+</template>
+
+<style scoped>
+.example-map {
+    position: relative;
+    top: 0;
+    bottom: 0;
+    height: calc(100vh - 135px) !important;
+}
+
+.container {
+    height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+}
+</style>

@@ -1,0 +1,86 @@
+import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import App from './App.vue';
+import { router } from './router';
+import vuetify from './plugins/vuetify';
+import '@/scss/style.scss';
+import PerfectScrollbar from 'vue3-perfect-scrollbar';
+import VueApexCharts from 'vue3-apexcharts';
+import VueTablerIcons from 'vue-tabler-icons';
+import './_mockApis';
+import { fakeBackend } from '@/utils/helpers/fake-backend';
+import VCalendar from 'v-calendar';
+import VueRecaptcha from 'vue3-recaptcha-v2';
+import Maska from 'maska';
+import print from 'vue3-print-nb';
+import Vue3EasyDataTable from 'vue3-easy-data-table';
+import { createI18n } from 'vue-i18n';
+import messages from '@/utils/locales/messages';
+import TawkMessengerVue from '@tawk.to/tawk-messenger-vue-3';
+const TawkMessenger = TawkMessengerVue as any;
+
+// 创建 i18n 实例，配置国际化选项
+const i18n = createI18n({
+  legacy: false,
+  locale: 'zh', // 默认语言
+  messages: messages, // 消息文件
+  silentTranslationWarn: true, // 关闭翻译警告
+  silentFallbackWarn: true // 关闭回退警告
+});
+
+const app = createApp(App)
+
+
+// 编辑器组件
+import VMdPreview from "@kangc/v-md-editor/lib/preview";
+import '@kangc/v-md-editor/lib/style/preview.css';
+import githubTheme from "@kangc/v-md-editor/lib/theme/github";
+import '@kangc/v-md-editor/lib/theme/style/github.css';
+import hljs from 'highlight.js';
+
+VMdPreview.use(githubTheme, {
+  Hljs: hljs,
+});
+
+// 配置Tawk
+app.use(TawkMessenger, {
+  propertyId: '6401f3224247f20fefe3c6bb',
+  widgetId: '1gqjprga3'
+});
+
+// 启用模拟后端
+fakeBackend();
+
+app.use(router);
+app.use(VMdPreview);
+app.component('EasyDataTable', Vue3EasyDataTable);
+app.use(PerfectScrollbar);
+app.use(createPinia());
+app.use(VCalendar, {});
+app.use(VueTablerIcons);
+app.use(print);
+app.use(VueRecaptcha, {
+  siteKey: '6LdzqbcaAAAAALrGEZWGEZWQHIHUhzJZc8O-KSTdTTh_', // reCAPTCHA 站点密钥
+  alterDomain: false // 默认: false
+});
+app.use(i18n);
+app.use(Maska);
+app.use(VueApexCharts);
+app.use(vuetify);
+
+// Casdoor作为认证系统
+import Casdoor from 'casdoor-vue-sdk';
+
+// 配置Casdoor服务器的连接参数
+const config = {
+  serverUrl: 'https://auth.itopmap.com',
+  clientId: '2e55568ac99670f9e18c',
+  organizationName: 'organization_itopmap',
+  appName: 'application_itopmap',
+  redirectPath: '/auth/callback',
+};
+app.use(Casdoor, config);
+
+app.mount('#app');
+
+export default i18n;
