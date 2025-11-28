@@ -18,7 +18,7 @@ export const router = createRouter({
 
 router.beforeEach(async (to, from, next) => {
   // 如果用户未登录并试图访问一个受限页面，重定向至登录页面
-  const publicPages = ['/auth/login1','/roiworkspace','/main/home'];
+  const publicPages = ['/auth/login','/auth/register','/auth/forgot-pwd','/roiworkspace','/main/home'];
   const authRequired = !publicPages.includes(to.path);
 
   let account;
@@ -36,7 +36,7 @@ router.beforeEach(async (to, from, next) => {
   if (to.matched.some((record) => record.meta.requiresAuth)) {
     // 如果账户状态不是 'ok' 或者没有用户数据，重定向至登录页面
     if (authRequired) {
-      // return next('/auth/login1');
+      // return next('/auth/login');
       next()
     } else next();
   } else {
