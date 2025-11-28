@@ -18,7 +18,7 @@ export const router = createRouter({
 
 router.beforeEach(async (to, from, next) => {
   // 如果用户未登录并试图访问一个受限页面，重定向至登录页面
-  const publicPages = ['/auth/login','/auth/register','/auth/forgot-pwd','/roiworkspace','/main/home'];
+  const publicPages = ['/auth/login','/roiworkspace','/main/home'];
   const authRequired = !publicPages.includes(to.path);
 
   let account;
