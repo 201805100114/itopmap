@@ -8,17 +8,17 @@ const AuthRoutes = {
     {
       name: 'Login',
       path: '/auth/login',
-      component: () => import('@/views/authentication/auth-layout/Login1.vue')
+      component: () => import('@/views/authentication/auth-layout/Login.vue')
     },
     {
       name: 'Register',
       path: '/auth/register',
-      component: () => import('@/views/authentication/auth-layout/Register1.vue')
+      component: () => import('@/views/authentication/auth-layout/Register.vue')
     },
     {
       name: 'Forgot Password',
       path: '/auth/forgot-pwd',
-      component: () => import('@/views/authentication/auth-layout/ForgotPwd1.vue')
+      component: () => import('@/views/authentication/auth-layout/ForgotPwd.vue')
     },
     {
       name: 'Callback',
