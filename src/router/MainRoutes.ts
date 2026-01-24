@@ -20,19 +20,13 @@ const MainRoutes = {
     {
       name: 'Product Customize',
       path: '/ecommerce/product/detail/:id',
-      component: () => import('@/views/apps/ecommerce/ProductDetails.vue')
+      component: () => import('@/components/apps/ecommrece/detail/index.vue')
     },
     // 购物车
     {
       name: 'Product Checkout',
       path: '/ecommerce/checkout',
       component: () => import('@/views/apps/ecommerce/ProductCheckout.vue')
-    },
-    // Products List
-    {
-      name: 'Product Listing',
-      path: '/ecommerce/productlist',
-      component: () => import('@/views/apps/eCommerce/ProductList.vue')
     },
     // 商城主页面
     {

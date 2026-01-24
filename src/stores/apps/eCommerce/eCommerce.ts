@@ -56,12 +56,15 @@ export const useEcomStore = defineStore({
       }
       const normalizedProductId = typeof productId === 'string' ? parseInt(productId, 10) : productId;
       const product = this.products.find(p => p.id === normalizedProductId);
+      console.log(product.markdownPath,'260124');
       return product ? product.markdownPath : '';
     },
     //产品的md介绍文件的路径获取产品内容
     async loadMarkdownContent(markdownPath:string) {
       try {
-        const response = await axios.get(`${markdownPath}`);
+        console.log(markdownPath,'260124-3');
+        const isMarkdown = markdownPath.toLowerCase().endsWith('.md');
+        const response = await axios.get(`${markdownPath}`, isMarkdown ? { baseURL: '' } : undefined);
         // 更新 selectedProductDetails，v-md-editor 会自动渲染 Markdown 内容
         this.selectedProductDetails = response.data;
       } catch (error) {

@@ -1,7 +1,7 @@
 <script setup>
-import { ref, watch} from 'vue';
+import { ref, watch } from 'vue';
 import { useEcomStore } from '@/stores/apps/eCommerce/eCommerce';
-import { useRoute,useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { Carousel, Slide, Navigation } from 'vue3-carousel';
 import 'vue3-carousel/dist/carousel.css';
 
@@ -64,7 +64,7 @@ const slideShow = [
 const currentSlide = ref(route.params.id - 1);
 watch(currentSlide, (newVal) => {
   const newProduct = slideShow[newVal];
-  store.updateid (newProduct.productId);
+  store.updateid(newProduct.productId);
   router.push(`/ecommerce/product/detail/${newProduct.productId}`);
 });
 function slideTo(val) {
@@ -76,7 +76,7 @@ function slideTo(val) {
   <div>
     <Carousel id="gallery" :items-to-show="1" :wrap-around="false" v-model="currentSlide">
       <Slide v-for="(slide, i) in slideShow" :key="i">
-        <div class="carousel__item" >
+        <div class="carousel__item">
           <img alt="product" :src="slide.image" class="w-100 rounded-md" />
         </div>
       </Slide>
@@ -86,17 +86,10 @@ function slideTo(val) {
       </template>
     </Carousel>
 
-    <Carousel
-      id="thumbnails"
-      :currentSlide="currentSlide"
-      :transition="500"
-      :items-to-show="6"
-      :wrap-around="true"
-      v-model="currentSlide"
-      ref="carousel"
-    >
-      <Slide v-for="(slide, i) in slideShow" :key="i"  >
-        <div class="carousel__item cursor-pointer" @click="slideTo(slide.id - 1)" >
+    <Carousel id="thumbnails" :currentSlide="currentSlide" :transition="500" :items-to-show="6" :wrap-around="true"
+      v-model="currentSlide" ref="carousel">
+      <Slide v-for="(slide, i) in slideShow" :key="i">
+        <div class="carousel__item cursor-pointer" @click="slideTo(slide.id - 1)">
           <img alt="product" :src="slide.image" class="w-100" />
         </div>
       </Slide>
@@ -113,6 +106,7 @@ function slideTo(val) {
     border: 2px solid transparent;
     line-height: 0px;
   }
+
   .carousel__slide--active {
     border: 2px solid rgb(var(--v-theme-primary));
   }

@@ -1,15 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import ProductDescription from './ProductCustomize.vue';
-import Dataselect from './Dataselect.vue';
-import ROIDetail from './ROIDetail.vue';
+import Dataselect from './components/Dataselect.vue';
+import ROIDetail from './components/ROIDetail.vue';
+import ProductDesc from './components/ProductDesc.vue'
 
-import { useI18n } from 'vue-i18n';
-import Productdec from '@/views/apps/eCommerce/Productdec.vue'
-
-const { t } = useI18n();
 const tab = ref(null);
-
 </script>
 
 <template>
@@ -20,13 +15,11 @@ const tab = ref(null);
   <div class="mt-5">
     <v-window v-model="tab">
       <v-window-item value="one">
-        
-        <!-- <ProductDescription /> -->
-        <Productdec/>
+        <ProductDesc />
       </v-window-item>
       <v-window-item value="two">
-        <ROIDetail/>
-        <Dataselect/>
+        <ROIDetail />
+        <Dataselect />
       </v-window-item>
     </v-window>
   </div>
