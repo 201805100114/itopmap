@@ -11,7 +11,7 @@ import {
   extractModelItems,
   attentionMechanisms,
   cnnBasedModels
-} from '@/_mockApis/ecommerce/Modelselect';
+} from '@/_mockApis/ecommerce/model-select';
 const Store = useEcomStore(); 
 const { t } = useI18n();
 

@@ -34,7 +34,7 @@ const MainRoutes = {
       path: '/ecommerce/productlist',
       component: () => import('@/views/apps/eCommerce/ProductList.vue')
     },
-    // 商城
+    // 商城主页面
     {
       name: 'ecom Products',
       path: '/ecommerce/products',

@@ -16,6 +16,8 @@ import Vue3EasyDataTable from 'vue3-easy-data-table';
 import { createI18n } from 'vue-i18n';
 import messages from '@/utils/locales/messages';
 import TawkMessengerVue from '@tawk.to/tawk-messenger-vue-3';
+import './_mockApis';
+
 const TawkMessenger = TawkMessengerVue as any;
 
 // 创建 i18n 实例，配置国际化选项
