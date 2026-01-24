@@ -113,7 +113,7 @@ const handlePlaceOrder = () => {
           <!-- 年份选择 -->
           <v-col lg="12">
             <v-select variant="outlined" :menu-props="{ maxHeight: 280 }"
-              style="font-weight:bold; width: 220px; color: #c02527eb;" :label="$t('label')" :items="yearRange"
+              style="width: 220px; " :label="$t('label')" :items="yearRange"
               v-model="selectedYear">
             </v-select>
           </v-col>

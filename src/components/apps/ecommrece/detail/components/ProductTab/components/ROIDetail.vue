@@ -3,8 +3,6 @@ import { ref, computed, watch, onUnmounted } from 'vue';
 import 'v-calendar/dist/style.css';
 import UiParentCard from '@/components/shared/UiParentCard.vue';
 import { useI18n } from 'vue-i18n';
-// 导入地图组件
-import RoiDrawer from '@/bcomponents/map/RoiDrawer.vue';
 // icons
 import { LockIcon } from 'vue-tabler-icons';
 import { currentDrawingRoiArea } from '@/stores/form';
@@ -16,10 +14,7 @@ const store = useEcomStore();
 const { t } = useI18n();
 const formStore = currentDrawingRoiArea();
 const userSubmittedOrderRoiArea = computed(() => formStore.getUserSubmittedOrderRoiArea);
-const show = ref(true);
 const dateRange = ref<dataRange | null>(null); // 用于存储日期范围
-const id = store.CurrentProductID
-console.log(id)
 
 onUnmounted(() => {
     stopWatch();
@@ -71,10 +66,6 @@ validateForm();
                     <v-col cols="12" lg="6" align-self="center">
                         <v-label class="mb-2 font-weight-medium">{{ $t('Select Date Range') }}</v-label>
                         <v-date-picker v-model="dateRange" is-expanded is-range />
-                    </v-col>
-                    <v-col cols="12" lg="12">
-                        <v-label class="mb-2 font-weight-medium">{{ $t('Target area Delineation') }}</v-label>
-                        <RoiDrawer />
                     </v-col>
                 </v-row>
             </UiParentCard>

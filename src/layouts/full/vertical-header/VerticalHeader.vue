@@ -7,9 +7,7 @@ import { AccessPointIcon, BellIcon, SettingsIcon, LanguageIcon, SearchIcon, Menu
 
 // dropdown imports
 import LanguageDD from './LanguageDD.vue';
-import NotificationDD from './NotificationDD.vue';
 import ProfileDD from './ProfileDD.vue';
-import MegaMenuDD from './MegaMenuDD.vue';
 import Searchbar from './Searchbar.vue';
 
 
@@ -91,28 +89,6 @@ const ThemeIcon = computed(() => {
     <!-- ---------------------------------------------- -->
 
     <!-- ---------------------------------------------- -->
-    <!-- Messages -->
-    <!-- ---------------------------------------------- -->
-    <v-menu :close-on-content-click="false">
-      <template v-slot:activator="{ props }">
-        <v-btn
-          icon
-          class="text-secondary hidden-sm-and-down"
-          color="lightsecondary"
-          rounded="sm"
-          size="small"
-          variant="flat"
-          v-bind="props"
-        >
-          <AccessPointIcon  size="22" />
-        </v-btn>
-      </template>
-      <v-sheet width="900" height="395" elevation="12" rounded="md" class="pa-4">
-        <MegaMenuDD />
-      </v-sheet>
-    </v-menu>
-
-    <!-- ---------------------------------------------- -->
     <!-- translate -->
     <!-- ---------------------------------------------- -->
     <v-menu :close-on-content-click="false" location="bottom">
@@ -155,20 +131,6 @@ const ThemeIcon = computed(() => {
   >
   <component :is="CircleDotIcon" size="22" />
   </v-btn>
-
-    <!-- ---------------------------------------------- -->
-    <!-- Notification -->
-    <!-- ---------------------------------------------- -->
-    <v-menu :close-on-content-click="false">
-      <template v-slot:activator="{ props }">
-        <v-btn icon class="text-secondary mx-3" color="lightsecondary" rounded="sm" size="small" variant="flat" v-bind="props">
-          <BellIcon size="22" />
-        </v-btn>
-      </template>
-      <v-sheet rounded="md" width="330" elevation="12">
-        <NotificationDD />
-      </v-sheet>
-    </v-menu>
 
     <!-- ---------------------------------------------- -->
     <!-- User Profile -->
