@@ -3,6 +3,7 @@ import {
     ref,
     defineComponent,
     onMounted,
+    onUnmounted,
 } from 'vue';
 import {
     useRouter,
@@ -50,6 +51,7 @@ import {
     SubmitOrderControl,// 提交订单的实现
     SpecialcasesControl// 点击跳转至专题案例的实现
 } from '@/utils/itopmapgis/mapcontrols';
+import { initGlobalMapHub } from '@/utils/mapHub';
 
 import type {
     ButtonValue
@@ -60,6 +62,7 @@ import {
 
 export default defineComponent({
     setup() {
+        const mapHub = initGlobalMapHub();
         let map: any = null
         const showCard = ref(false); //点击地图上的矢量，roi信息卡片是否展示
         const roiCardTitle = ref(''); //点击地图上的矢量，弹出卡片的标题
@@ -100,6 +103,27 @@ export default defineComponent({
             source: roiSource
         });
 
+        // 当用户点击了"开启/关闭roi"按钮，调用此函数，将roi图层显示或者关闭
+        function toggleVectorLayer() {
+            vectorLayerVisible.value = !vectorLayerVisible.value;
+            toggleState.value = !toggleState.value; // 切换状态
+            roiLayer.setVisible(vectorLayerVisible.value);
+            showCard.value = false;
+        }
+
+        const handleToggleRoiBus = () => {
+            toggleVectorLayer();
+        };
+
+        const handleSubmitOrderBus = () => {
+            router.push('/ecommerce/product/detail/1');
+        };
+
+        const handleSpecialcasesBus = () => {
+            if (!roiCardRouter.value) return;
+            router.push(roiCardRouter.value);
+        };
+
         onMounted(async () => {
             const filter = null;
 
@@ -118,10 +142,6 @@ export default defineComponent({
 
             search.requestData(handleFeatures);
 
-            let submitOrderControl: any;// 提交订单
-            let toggleROIControl: any;// 开启/关闭ROI
-            let specialcasesControl: any;//专题案例按钮
-
             // 外围元素
             let topCenterToggleElement;
             if (topCenterToggle.value !== null) {
@@ -133,17 +153,17 @@ export default defineComponent({
             }
 
             if (submitOrderButton.value !== null) {
-                submitOrderControl = new SubmitOrderControl(submitOrderButton.value.$el as HTMLElement, {
+                new SubmitOrderControl(submitOrderButton.value.$el as HTMLElement, {
                     target: topCenterToggleElement as HTMLElement
                 });
             }
             if (toggleRoiButton.value !== null) {
-                toggleROIControl = new ToggleROIControl(toggleRoiButton.value.$el as HTMLElement, {
+                new ToggleROIControl(toggleRoiButton.value.$el as HTMLElement, {
                     target: topCenterToggleElement as HTMLElement
                 });
             }
             if (specialcasesButton.value !== null) {
-                specialcasesControl = new SpecialcasesControl(specialcasesButton.value.$el as HTMLElement, {
+                new SpecialcasesControl(specialcasesButton.value.$el as HTMLElement, {
                     target: roicardElement as HTMLElement
                 });
             }
@@ -176,33 +196,15 @@ export default defineComponent({
                 }
             });
 
-            if (specialcasesControl !== undefined) {
-                specialcasesControl.element.addEventListener('specialcases', () => {
-                    router.push(roiCardRouter.value);
-                });
-            }
+            mapHub.on('ROI:切换', handleToggleRoiBus);
+            mapHub.on('订单:提交', handleSubmitOrderBus);
+            mapHub.on('专题:切换', handleSpecialcasesBus);
+        });
 
-            // 当用户点击了"开启/关闭roi"按钮，调用此函数，将roi图层显示或者关闭
-            function toggleVectorLayer() {
-                vectorLayerVisible.value = !vectorLayerVisible.value;
-                toggleState.value = !toggleState.value; // 切换状态
-                roiLayer.setVisible(vectorLayerVisible.value);
-                showCard.value = false;
-            }
-
-            // 控制ROI图层显示与否
-            if (toggleROIControl !== undefined) {
-                toggleROIControl.element.addEventListener('toggle-roi', () => {
-                    toggleVectorLayer();
-                });
-            }
-
-            // 用户点击“提交订单”处理函数
-            if (submitOrderControl !== undefined) {
-                submitOrderControl.element.addEventListener('submit-order', () => {
-                    router.push('/ecommerce/product/detail/1');
-                });
-            }
+        onUnmounted(() => {
+            mapHub.off('ROI:切换', handleToggleRoiBus);
+            mapHub.off('订单:提交', handleSubmitOrderBus);
+            mapHub.off('专题:切换', handleSpecialcasesBus);
         });
 
         return {

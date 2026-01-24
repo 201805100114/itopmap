@@ -39,6 +39,8 @@ export interface MapControlProps extends MapComponentProps {
   variant?: 'flat' | 'text' | 'elevated' | 'tonal' | 'outlined' | 'plain'
   size?: 'x-small' | 'small' | 'default' | 'large' | 'x-large'
   loading?: boolean
+  eventName?: string
+  eventPayload?: unknown
   position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'top-center' | 'bottom-center'
   className?: string
   zIndex?: number

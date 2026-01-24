@@ -102,7 +102,7 @@ const toolbarControls = [
   {
     id: 'zoom-in',
     position: 'top-right',
-    props: { icon: 'mdi-plus', label: '放大' }
+    props: { icon: 'mdi-plus', label: '放大', eventName: '地图:放大' }
   }
 ]
 

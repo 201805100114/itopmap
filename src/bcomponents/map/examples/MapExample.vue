@@ -86,7 +86,8 @@ const toolbarControls: ToolbarControl[] = [
     props: {
       icon: 'mdi-plus',
       label: '放大',
-      color: 'primary'
+      color: 'primary',
+      eventName: '地图:放大'
     }
   },
   {
@@ -95,7 +96,8 @@ const toolbarControls: ToolbarControl[] = [
     props: {
       icon: 'mdi-minus',
       label: '缩小',
-      color: 'primary'
+      color: 'primary',
+      eventName: '地图:缩小'
     }
   },
   {
@@ -113,7 +115,8 @@ const toolbarControls: ToolbarControl[] = [
     props: {
       icon: 'mdi-pencil',
       label: '绘制',
-      color: 'success'
+      color: 'success',
+      eventName: '绘制:开始'
     }
   }
 ]

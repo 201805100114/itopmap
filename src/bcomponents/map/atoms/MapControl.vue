@@ -24,6 +24,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { MapComponentProps, MapComponentEmits } from '@/types/map/base'
+import { initGlobalMapHub } from '@/utils/mapHub'
 
 interface Props extends MapComponentProps {
   // 控制按钮属性
@@ -33,6 +34,8 @@ interface Props extends MapComponentProps {
   variant?: 'flat' | 'text' | 'elevated' | 'tonal' | 'outlined' | 'plain'
   size?: 'x-small' | 'small' | 'default' | 'large' | 'x-large'
   loading?: boolean
+  eventName?: string
+  eventPayload?: unknown
   
   // 位置属性
   position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'top-center' | 'bottom-center'
@@ -81,6 +84,11 @@ const handleClick = (event: MouseEvent) => {
   
   emit('control:click', event)
   emit('control:activate')
+
+  if (props.eventName) {
+    const hub = initGlobalMapHub()
+    hub.emit(props.eventName, props.eventPayload ?? event)
+  }
 }
 
 // 暴露控制元素给父组件

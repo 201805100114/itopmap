@@ -17,6 +17,7 @@ import { createI18n } from 'vue-i18n';
 import messages from '@/utils/locales/messages';
 import TawkMessengerVue from '@tawk.to/tawk-messenger-vue-3';
 import './_mockApis';
+import { initGlobalMapHub } from '@/utils/mapHub';
 
 const TawkMessenger = TawkMessengerVue as any;
 
@@ -31,6 +32,8 @@ const i18n = createI18n({
 
 const app = createApp(App)
 
+// 初始化全局地图总线（挂在 window 上）
+initGlobalMapHub();
 
 // 编辑器组件
 import VMdPreview from "@kangc/v-md-editor/lib/preview";

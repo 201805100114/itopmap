@@ -63,6 +63,7 @@ import {
 import {
     baseLayers
 } from '@/data/baseLayers';
+import { initGlobalMapHub } from '@/utils/mapHub';
 
 import {
     DrawCtrl, //开始绘制
@@ -89,6 +90,7 @@ import {
 
 export default defineComponent({
     setup(props, context) {
+        const mapHub = initGlobalMapHub();
 
         const handleScroll = throttle(() => {
             console.log('Scroll event triggered!');
@@ -130,9 +132,18 @@ export default defineComponent({
                     drawInteraction = interaction;
                 }
             });
+            if (draw) {
+                draw.setActive(false);
+                draw.abortDrawing();
+            }
             // 从地图上移除该交互。
             if (drawInteraction) {
                 map.value.removeInteraction(drawInteraction);
+            }
+            // 清理可能残留的拖拽状态
+            const viewport = map.value?.getViewport?.();
+            if (viewport) {
+                viewport.classList.remove('ol-dragging');
             }
             // 用户已经绘制完一个ROI, 将ROI对应的feature同步到Vuex中
             const clonedFeature = new Feature(sketch.getGeometry().clone());
@@ -296,8 +307,7 @@ export default defineComponent({
                             color: 'rgba(255, 255, 255, 0.2)',
                         }),
                     }),
-                }),
-                stopClick: true
+                })
             });
             map.value.addInteraction(draw);
 
@@ -339,6 +349,21 @@ export default defineComponent({
             createHelpTooltip(); // 重新创建帮助提示框可以清除前一个帮助提示框
             createMeasureTooltip() // 重新创建测量提示框可以清除前一个测量提示框
         }
+
+        const handleDrawStartBus = () => {
+            if (!map?.value) return;
+            startDrawing();
+        };
+
+        const handleDrawUndoBus = () => {
+            if (!map?.value) return;
+            undoDrawing();
+        };
+
+        const handleDrawClearBus = () => {
+            if (!map?.value) return;
+            clearDrawing();
+        };
 
         onMounted(async () => {
             // 判断一下userEcommerceRoiStore中是否有feature，如果有，就将feature添加到地图中
@@ -526,6 +551,9 @@ export default defineComponent({
                 });
             }
             context.emit('mapInitialized', map);
+            mapHub.on('绘制:开始', handleDrawStartBus);
+            mapHub.on('绘制:撤销', handleDrawUndoBus);
+            mapHub.on('绘制:清除', handleDrawClearBus);
         });
         onUnmounted(() => {
             if (map && map.value) {
@@ -535,6 +563,9 @@ export default defineComponent({
                 draw.un('drawstart', drawStartHandler); // 需要先保存事件处理函数引用
                 draw.un('drawend', drawEndHandler);
             }
+            mapHub.off('绘制:开始', handleDrawStartBus);
+            mapHub.off('绘制:撤销', handleDrawUndoBus);
+            mapHub.off('绘制:清除', handleDrawClearBus);
         });
         return {
             map,
