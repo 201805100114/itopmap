@@ -5,14 +5,14 @@ import { useRoute,useRouter } from 'vue-router';
 import { Carousel, Slide, Navigation } from 'vue3-carousel';
 import 'vue3-carousel/dist/carousel.css';
 
-import product1 from '@/assets/images/e-commerce/customproduct.png';
-import product2 from '@/assets/images/e-commerce/urbanwater.png';
-import product3 from '@/assets/images/e-commerce/urbangreenspace.png';
-import product4 from '@/assets/images/e-commerce/building.jpg';
-import product5 from '@/assets/images/e-commerce/road.png';
-import product6 from '@/assets/images/e-commerce/urbanvacantland.png';
-import product7 from '@/assets/images/e-commerce/agriculturalplots.png';
-import product8 from '@/assets/images/e-commerce/tobaccoplants.png';
+const product1 = '/assets/images/e-commerce/road.png';
+const product2 = '/assets/images/e-commerce/urbanwater.png';
+const product3 = '/assets/images/e-commerce/urbangreenspace.png';
+const product4 = '/assets/images/e-commerce/building.jpg';
+const product5 = '/assets/images/e-commerce/customproduct.png';
+const product6 = '/assets/images/e-commerce/urbanvacantland.png';
+const product7 = '/assets/images/e-commerce/agriculturalplots.png';
+const product8 = '/assets/images/e-commerce/tobaccoplants.png';
 
 const store = useEcomStore();
 const route = useRoute();

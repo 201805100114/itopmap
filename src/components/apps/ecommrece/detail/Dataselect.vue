@@ -1,11 +1,9 @@
 <script lang="ts" setup>
-import { ref, computed, watch } from 'vue';
+import { ref, watch } from 'vue';
 import 'v-calendar/dist/style.css';
 import UiParentCard from '@/components/shared/UiParentCard.vue';
 import { useI18n } from 'vue-i18n';
 import { useEcomStore } from '@/stores/apps/eCommerce/eCommerce'; 
-import { currentDrawingRoiArea } from '@/stores/form';
-import { LockIcon, LinkIcon } from 'vue-tabler-icons';
 
 import {
   extractModelItems,

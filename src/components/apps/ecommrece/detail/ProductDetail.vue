@@ -4,7 +4,6 @@ import { useEcomStore } from '@/stores/apps/eCommerce/eCommerce';
 import { useRoute, useRouter } from 'vue-router';
 import Productimg from './Productimg.vue';
 import ProductTab from './ProductTab.vue';
-// import RelatedProducts from './RelatedProducts.vue';
 import FloatingCart from '../cart/FloatingCart.vue';
 
 const store = useEcomStore();
@@ -87,23 +86,8 @@ const handlePlaceOrder = () => {
 
           <!-- 产品描述 -->
           <v-col lg="12">
-            <!-- <h3 class="text-left text-title-1">产品来源：</h3> -->
             <p class="text-left v-col-lg-12 px-0 text-h5">{{ $t(getProduct.description) }}</p>
           </v-col>
-
-          <!-- 库存等信息 -->
-          <!-- <v-col lg="4">
-          <tr>
-            <td><p class="text-left text-subtitle-1">库存：</p></td>
-            <td><p>{{getProduct.inventory }}</p></td>
-          </tr>
-        </v-col>
-        <v-col lg="4">
-          <tr>
-            <td><p class="text-left text-subtitle-1">产品状态：</p></td>
-            <td><p>{{ getProduct.state }}</p></td>
-          </tr>
-        </v-col>-->
           <v-col lg="6">
             <tr>
               <td>
@@ -137,16 +121,10 @@ const handlePlaceOrder = () => {
               v-model="selectedYear">
             </v-select>
           </v-col>
-          
-
           <v-col lg="6">
             <v-btn block color="primary" @click="handleAddToCart">
               <p style="font-weight: bold;">{{ $t('Add to Cart') }}</p>
             </v-btn>
-            <!-- <div class="d-flex flex-column">
-              <v-select :items="items" style="width: 200px;"></v-select>
-              <v-btn>按钮</v-btn>
-            </div> -->
           </v-col>
           <v-col lg="6">
             <v-btn block color="secondary" @click="handlePlaceOrder">
@@ -169,14 +147,3 @@ const handlePlaceOrder = () => {
     </v-snackbar>
   </div>
 </template>
-<!-- <style lang="scss">
-.productCustomize tr td {
-  padding: 15px 20px;
-  vertical-align: center;
-}
-
-.grid-container {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-</style> -->

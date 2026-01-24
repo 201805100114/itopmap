@@ -16,37 +16,13 @@ import RoiDrawer from '@/bcomponents/map/RoiDrawer.vue';
 
 const { t } = useI18n();
 
-// theme breadcrumb
-const page = ref({
-    title: 'Multi Column Forms'
-});
-const breadcrumbs = ref([{
-        text: 'Dashboard',
-        disabled: false,
-        href: '#'
-    },
-    {
-        text: 'Multi Column Forms',
-        disabled: true,
-        href: '#'
-    }
-]);
-
 const checkbox1 = ref(true);
 const checkbox2 = ref(false);
 const checkbox3 = ref(false);
-const checkbox4 = ref(true);
-const checkbox5 = ref(false);
-const checkbox6 = ref(true);
-const checkbox7 = ref(false);
-
-const selectedTargets = ref(null);
 
 const extractTargetItems = ref(["绿地", "水体", "道路", "建筑", "农业地块", "变化检测（建筑）", "生态价值GEP", "影像分类", "自定义/其他"]);
 
 const extractModelItems = ref(["最优精度", "UNet", "DeepLab V3+", "DLinkNet", "PSPNet", "HRNet", "Swin-Transformer", "自定义/其他"]);
-
-const extractImageItems = ref(["默认高分影像", "国产高分影像", "自定义/其他"]);
 
 const attentionMechanisms = ref(["Self-Attention","Dot-Product Attention","Scaled Dot-Product Attention","Additive Attention","Luong Attention"]);
 

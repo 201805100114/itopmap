@@ -76,7 +76,6 @@ function AddCart(p) {
 
 <template>
   <v-row class="align-center">
-    <v-col lg="6"><h3>{{$t('Store')}}</h3></v-col>
     <v-col lg="6" sm="6" cols="12">
       <div class="d-flex gap-2 align-center">
         <v-text-field
@@ -89,10 +88,6 @@ function AddCart(p) {
           density="compact"
           color="primary"
         ></v-text-field>
-
-        <!-- <v-btn variant="text" color="secondary" @Click="!lgAndUp ? handleMobileDrawer() : handleToggle()"
-          ><FilterIcon></FilterIcon>Filter</v-btn
-        > -->
         <div v-if="lgAndUp">
           <v-select :items="sortbyname" color="primary" variant="outlined" hide-details density="compact" v-model="selected"></v-select>
         </div>
@@ -118,17 +113,7 @@ function AddCart(p) {
       </v-row>
       <ProductEmplty v-else />
     </v-col>
-    <!-- <v-col v-if="!toggleSide && lgAndUp" class="filterSidebar">
-      <v-card variant="outlined" class="withbg">
-        <v-card-text class="pa-5"> <ProductFilters /> </v-card-text>
-      </v-card>
-    </v-col> -->
   </v-row>
-  <!-- <v-navigation-drawer temporary location="right" v-model="sDrawer" width="340" top v-if="!lgAndUp">
-    <v-card-text class="pa-5">
-      <ProductFilters />
-    </v-card-text>
-  </v-navigation-drawer> -->
   <FloatingCart />
 </template>
 <style lang="scss">

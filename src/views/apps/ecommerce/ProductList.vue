@@ -35,7 +35,7 @@ const itemsSelected = ref<Item[]>([]);
 <template>
   <v-row>
     <v-col cols="12" md="12">
-      <UiParentCard title="Product List">
+      <UiParentCard>
         <v-row justify="space-between" class="align-center mb-3">
           <v-col cols="12" md="3">
             <v-text-field

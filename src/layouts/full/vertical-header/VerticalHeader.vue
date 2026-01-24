@@ -46,6 +46,7 @@ const ThemeIcon = computed(() => {
     >
       <Menu2Icon size="20" />
     </v-btn>
+    
     <v-btn
       class="hidden-lg-and-up text-secondary ms-3"
       color="lightsecondary"
@@ -136,7 +137,7 @@ const ThemeIcon = computed(() => {
     rounded="sm"
     size="small"
     variant="flat"
-    @click="toggleTheme"
+    :disable="true"
   >
   <component :is="ThemeIcon" size="22" />
   </v-btn>
