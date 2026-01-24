@@ -4,7 +4,7 @@ export type ServerConfigProps = {
 
 // 后端服务器配置
 export const config: ServerConfigProps = {
-    serverUrl: 'https://server.itopmap.com'
+    serverUrl: 'http://192.168.0.103:5000'
 };
 
 export default config;

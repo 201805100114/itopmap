@@ -36,7 +36,7 @@ import {
 } from '@/data/baseLayers';
 
 // 导入自己封装的ROI绘制组件
-import RoiDrawer from '@/components/shared/RoiDrawer.vue';
+import RoiDrawer from '@/bcomponents/map/RoiDrawer.vue';
 
 import {
     useI18n

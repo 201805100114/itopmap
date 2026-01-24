@@ -76,9 +76,9 @@ import {
 } from '@/utils/itopmapgis/mapcontrols';
 
 // 自己封装的Openlayer底图组件
-import OpenlayerMap from "@/components/shared/OpenlayerMap.vue";
+import OpenlayerMap from "@/bcomponents/map/OpenlayerMap.vue";
 // 集成geoserver wfs的调用能力
-import useWfs from '@/utils/geobackend/roiworkspace'
+// import useWfs from '@/utils/geobackend/roiworkspace' // 暂时未使用
 
 import type {
     ButtonValue

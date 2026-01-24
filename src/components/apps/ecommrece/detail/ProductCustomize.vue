@@ -12,7 +12,7 @@ import { LockIcon,LinkIcon } from 'vue-tabler-icons';
 import { currentDrawingRoiArea } from '@/stores/form';
 
 // 导入地图组件
-import RoiDrawer from '@/components/shared/RoiDrawer.vue';
+import RoiDrawer from '@/bcomponents/map/RoiDrawer.vue';
 
 const { t } = useI18n();
 

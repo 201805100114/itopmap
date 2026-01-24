@@ -4,7 +4,7 @@ import 'v-calendar/dist/style.css';
 import UiParentCard from '@/components/shared/UiParentCard.vue';
 import { useI18n } from 'vue-i18n';
 // 导入地图组件
-import RoiDrawer from '@/components/shared/RoiDrawer.vue';
+import RoiDrawer from '@/bcomponents/map/RoiDrawer.vue';
 // icons
 import {LockIcon} from 'vue-tabler-icons';
 import { currentDrawingRoiArea } from '@/stores/form';
