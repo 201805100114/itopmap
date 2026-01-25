@@ -4,13 +4,12 @@ import TileArcGISRest from 'ol/source/TileArcGISRest';
 import BingMaps from 'ol/source/BingMaps';
 import TileJSON from 'ol/source/TileJSON';
 import XYZ from 'ol/source/XYZ';
-import Stamen from 'ol/source/Stamen';
 
 // types
 import type { BaseLayer } from '@/types/map/index';
 
 // 辅助函数，用于创建具有默认设置的 TileLayer
-function createTileLayer(source: TileArcGISRest | BingMaps | TileJSON | XYZ | Stamen, isVisible: boolean): BaseLayer {
+function createTileLayer(source: TileArcGISRest | BingMaps | TileJSON | XYZ, isVisible: boolean): BaseLayer {
     return {
         layer: new TileLayer({
             source: source,
@@ -57,13 +56,6 @@ export const baseLayers = [
                 projection: 'EPSG:4326',
                 crossOrigin: 'anonymous',
                 url: 'https://mt0.google.com/vt/lyrs=s&hl=en&x={x}&y={y}&z={z}' // 无标注地图
-            })
-        }),
-        // stamen 底图
-        new TileLayer({
-            visible: false,
-            source: new Stamen({
-                layer: 'toner'
             })
         }),
 ];

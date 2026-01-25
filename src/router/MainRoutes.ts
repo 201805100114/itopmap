@@ -81,6 +81,12 @@ const MainRoutes = {
       path: '/examples/:mapIdentifiers',
       component: () => import('@/views/apps/examples/SwipMap.vue'),
       props: true
+    },
+    //新版地图界面
+    {
+      name: 'StarterNew',
+      path: '/roiworkspacenew',
+      component: () => import('@/views/apps/roiworkspace/ItopMapOrderEntryNew.vue')
     }  
   ]
 };

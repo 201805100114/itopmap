@@ -18,7 +18,11 @@ import messages from '@/utils/locales/messages';
 import TawkMessengerVue from '@tawk.to/tawk-messenger-vue-3';
 import './_mockApis';
 import { initGlobalMapHub } from '@/utils/mapHub';
-
+import "vue3-openlayers/vue3-openlayers.css";
+import OpenLayersMap, {
+  type Vue3OpenlayersGlobalOptions,
+} from "vue3-openlayers";
+import {Interactions} from 'vue3-openlayers'
 const TawkMessenger = TawkMessengerVue as any;
 
 // 创建 i18n 实例，配置国际化选项
@@ -84,6 +88,11 @@ const config = {
   redirectPath: '/auth/callback',
 };
 app.use(Casdoor, config);
+const options: Vue3OpenlayersGlobalOptions = {
+  debug: true,
+};
+app.use(OpenLayersMap , options);
+app.use(Interactions); 
 
 app.mount('#app');
 
