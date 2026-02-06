@@ -1,67 +1,38 @@
-from casdoor import CasdoorSDK
-from flask import jsonify, current_app, request, make_response, render_template, session
-from flask_restful import Resource, reqparse
-from werkzeug.local import LocalProxy
-from flask_jwt_extended import (
-    create_access_token,
-    jwt_required,
-    get_jwt_identity,
-)
+from flask import jsonify, request
+from flask_restful import Resource
+from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
+from .models import User
 
-def parse_error(json_string):
-    if 'error_description' not in json_string:
-        return None, None
-
-    try:
-        data = json.loads(json_string)
-        error = data.get('error', None)
-        error_description = data.get('error_description', None)
-        return error, error_description
-    except json.JSONDecodeError:
-        return "JSONDecodeError", f"the input is not valid JSON:{json_string}"
-        
-        
-class SignIn(Resource):
+class Login(Resource):
     def post(self):
-        parser = reqparse.RequestParser()
-        parser.add_argument('code', required=True, location='args')
-        parser.add_argument('state', required=True, location='args')
-        args = parser.parse_args()
-        code = args['code']
-        state = args['state']
-        
-        sdk = current_app.config.get('CASDOOR_SDK')
-        token = sdk.get_oauth_token(code)
-        print("token",token)
-        
-        err, error_description = parse_error(str(token));
-        if err is not None:
-            return jsonify({'status': 'error', 'msg': f"{err}: {error_description}"})
-        user = sdk.parse_jwt_token(token)
-        print('user',user)
-        session['casdoorUser'] = user
-        
-        return jsonify({'status': 'ok'})
+        data = request.get_json(silent=True) or {}
+        username = (data.get('username') or '').strip()
+        password = data.get('password') or ''
 
-class SignOut(Resource):
+        if not username or not password:
+            return jsonify({'message': 'Missing username or password'}), 400
+
+        user = User.query.filter_by(username=username).first()
+        if not user or not user.check_password(password):
+            return jsonify({'message': 'Invalid username or password'}), 401
+
+        token = create_access_token(identity=str(user.id), additional_claims={'username': user.username})
+        return jsonify({'token': token, 'user': user.to_dict()})
+
+class Logout(Resource):
     @jwt_required()
     def post(self):
-        # JWT实现中,登出主要是前端删除token
         return jsonify({'status': 'ok'})
 
-
-class ToLogin(Resource):
+class Me(Resource):
+    @jwt_required()
     def get(self):
-        sdk: CasdoorSDK = current_app.config.get('CASDOOR_SDK')
-        redirect_url = sdk.get_auth_link(redirect_uri=current_app.config.get('REDIRECT_URI'), state='app-built-in')
-        return make_response(render_template('tologin.html', redirect_url=redirect_url))
-
-
-#class ProtectedResource(Resource):
-#    @jwt_required()
-#    def get(self):
-#        # 在需要获取当前用户信息的地方，可以使用current_user
-#        return jsonify({
-#            'status': 'ok',
-#            'user': current_user,
-#        })
+        identity = get_jwt_identity()
+        try:
+            user_id = int(identity)
+        except (TypeError, ValueError):
+            return jsonify({'message': 'Invalid token subject'}), 401
+        user = User.query.filter_by(id=user_id).first()
+        if not user:
+            return jsonify({'message': 'User not found'}), 404
+        return jsonify({'status': 'ok', 'data': user.to_dict()})

@@ -17,6 +17,7 @@ from flask.sessions import SecureCookieSessionInterface
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import text
 from config import Config
 import os
 
@@ -31,6 +32,35 @@ def create_app():
     # 初始化 SQLAlchemy 和 JWTManager
     db.init_app(app)
     jwt.init_app(app)
+
+    from api.models import User
+    with app.app_context():
+        db.create_all()
+        db.session.execute(text("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT, password_hash TEXT, display_name TEXT, email TEXT, avatar TEXT, affiliation TEXT, location TEXT, phone TEXT)"))
+        cols = {row[1] for row in db.session.execute(text("PRAGMA table_info(users)"))}
+        alter_map = {
+            'avatar': 'TEXT',
+            'affiliation': 'TEXT',
+            'location': 'TEXT',
+            'phone': 'TEXT',
+            'display_name': 'TEXT',
+            'email': 'TEXT',
+        }
+        for name, col_type in alter_map.items():
+            if name not in cols:
+                db.session.execute(text(f"ALTER TABLE users ADD COLUMN {name} {col_type}"))
+        db.session.commit()
+        if not User.query.filter_by(username='info@codedthemes.com').first():
+            user = User(username='info@codedthemes.com', display_name='Demo User')
+            user.set_password('admin123')
+            db.session.add(user)
+            db.session.commit()
+
+        if not User.query.filter_by(username='info@codedthemes.com').first():
+            user = User(username='info@codedthemes.com', display_name='Demo User')
+            user.set_password('admin123')
+            db.session.add(user)
+            db.session.commit()
 
     # 移动导入语句到这里，防止循环导入
     from api import api_blueprint
@@ -58,5 +88,5 @@ def create_app():
 
 if __name__ == '__main__':
     app = create_app()
-    app.run('0.0.0.0',debug=False,port=5000)
+    app.run('0.0.0.0',debug=True,port=5000)
 

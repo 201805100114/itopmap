@@ -1,45 +1,30 @@
-# Copyright 2022 The Casdoor Authors. All Rights Reserved.
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#      http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-from flask import current_app, jsonify, request, session
+from flask import request, jsonify
 from flask_restful import Resource
-import requests
-CASDOOR_ENDPOINT = "http://casdoorweb.itopmap.com/api/set-password"
+from flask_jwt_extended import jwt_required, get_jwt_identity
+from app import db
+from .models import User
 
 class ChangePassword(Resource):
-
-    #@authz_required
+    @jwt_required()
     def post(self):
-        user = get_jwt_identity()
+        identity = get_jwt_identity()
+        try:
+            user_id = int(identity)
+        except (TypeError, ValueError):
+            return jsonify({'status': 'error', 'message': 'Invalid token subject'}), 401
+        user = User.query.filter_by(id=user_id).first()
+        if not user:
+            return jsonify({'status': 'error', 'message': 'User not found'}), 404
 
-        # 假设前端发送了 oldPassword 和 newPassword
-        old_password = request.form.get('oldPassword')
-        new_password = request.form.get('newPassword')
+        data = request.get_json(silent=True) or {}
+        old_password = data.get('oldPassword') or ''
+        new_password = data.get('newPassword') or ''
 
-        # 使用 requests 库调用 Casdoor 的 API 来修改密码
-        response = requests.post(
-            CASDOOR_ENDPOINT,
-            data={
-                'userOwner': user['owner'],  # 假设 JWT 包含了 owner 信息
-                'userName': user['name'],
-                'oldPassword': old_password,
-                'newPassword': new_password
-            }
-        )
+        if not user.check_password(old_password):
+            return jsonify({'status': 'error', 'message': 'Invalid password'}), 400
+        if not new_password:
+            return jsonify({'status': 'error', 'message': 'New password required'}), 400
 
-        # 根据 response 的内容判断是否成功
-        if response.status_code == 200 and response.json().get('status') == 'ok':
-            return jsonify({'status': 'ok', 'message': 'Password changed successfully.'})
-        else:
-            return jsonify({'status': 'error', 'message': 'Failed to change password.'}), 400
-
+        user.set_password(new_password)
+        db.session.commit()
+        return jsonify({'status': 'ok'})
