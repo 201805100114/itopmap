@@ -2,6 +2,7 @@
 import { WFS } from 'ol/format';
 import { MultiPolygon } from 'ol/geom';
 import { Polygon } from 'ol/geom';
+import { getWorkspaceNamespaceUrl, getWorkspaceOwsUrl } from './geoserver';
 
 export default class useWfs {
   constructor(feature) {
@@ -22,7 +23,7 @@ export default class useWfs {
       let featObject = WFSTSerializer.writeTransaction([this.feature], null, null, {
         featureType: 'roi_merge01',
         featurePrefix: 'users',
-        featureNS: 'http://localhost/geoserver/users',
+        featureNS: getWorkspaceNamespaceUrl('users'),
         srsName: 'EPSG:3857'
       });
 
@@ -43,7 +44,7 @@ export default class useWfs {
     let featObject = WFSTSerializer.writeTransaction(null, null, [this.feature], {
       featureType: 'TestLoading:testgeoserverwfs', //图层名
       featurePrefix: 'TestLoading',
-      featureNS: 'http://localhost/geoserver/TestLoading', //命名空间uri
+      featureNS: getWorkspaceNamespaceUrl('TestLoading'), //命名空间uri
       srsName: 'EPSG:4326'
     });
     //创建请求
@@ -59,7 +60,7 @@ export default class useWfs {
     let featObject = WFSTSerializer.writeTransaction(null, [this.feature], null, {
       featureType: 'TestLoading:testgeoserverwfs',
       featurePrefix: 'TestLoading:testgeoserverwfs',
-      featureNS: 'http://localhost/geoserver/TestLoading',
+      featureNS: getWorkspaceNamespaceUrl('TestLoading'),
       srsName: 'EPSG:4326'
     });
     //创建请求
@@ -72,7 +73,7 @@ export default class useWfs {
   //发送数据请求
   wfsSend(request, featString) {
     return new Promise((resolve, reject) => {
-      request.open('POST', 'http://localhost/geoserver/users/ows?');
+      request.open('POST', getWorkspaceOwsUrl('users'));
       request.setRequestHeader('Content-Type', 'text/xml');
       request.send(featString);
       request.onreadystatechange = function () {

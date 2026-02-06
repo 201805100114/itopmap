@@ -1,4 +1,5 @@
 import { WFS, GeoJSON } from 'ol/format';
+import { getWorkspaceNamespaceUrl, getWorkspaceOwsUrl } from './geoserver';
 
 export default class searchWfs {
   constructor(filter) {
@@ -11,7 +12,7 @@ export default class searchWfs {
     try {
       let featureRequest = new WFS().writeGetFeature({
         srsName: 'EPSG:3857',
-        featureNS: 'http://localhost/geoserver/users',
+        featureNS: getWorkspaceNamespaceUrl('users'),
         featurePrefix: 'users',
         featureTypes: [
           'users:roi01',
@@ -28,7 +29,7 @@ export default class searchWfs {
         outputFormat: 'application/json'
       });
 
-      const response = await fetch('http://localhost/geoserver/users/ows?', {
+      const response = await fetch(getWorkspaceOwsUrl('users'), {
         method: 'POST',
         body: new XMLSerializer().serializeToString(featureRequest)
       });
