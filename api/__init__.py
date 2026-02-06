@@ -4,6 +4,7 @@ from flask_restful import Api
 from .account import Account
 from .article import ArticleAPI
 from .login import Login, Logout, Me
+from .mapsources import MapSources
 from .changepassword import ChangePassword
 from .updateaccount import UpdateAccount
 
@@ -13,6 +14,7 @@ api = Api(api_blueprint)
 api.add_resource(Login, '/api/login')
 api.add_resource(Logout, '/api/logout')
 api.add_resource(Me, '/api/me')
+api.add_resource(MapSources, '/api/map-sources')
 api.add_resource(Account, '/api/get-account')
 api.add_resource(ArticleAPI, '/api/get-article')
 api.add_resource(ChangePassword, '/api/change-password')
