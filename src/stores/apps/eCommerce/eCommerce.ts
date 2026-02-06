@@ -28,8 +28,8 @@ export const useEcomStore = defineStore({
     // Fetch Customers from action
     async fetchProducts() {
       try {
-        const data = await axios.get('/api/products/list');
-        this.products = data.data;
+        const res = await axios.get('/products/list');
+        this.products = res.data?.data ?? res.data ?? [];
       } catch (error) {
         alert(error);
         console.log(error);

@@ -247,5 +247,6 @@
   "Order No.": "Numéro de commande",
   "Date": "Date",
   "Status": "Statut",
-  "ArticleHome" : "Page d'accueil des articles"
+  "ArticleHome": "Page d'accueil des articles",
+  "Cancel": "Annuler"
 }

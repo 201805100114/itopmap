@@ -13,7 +13,8 @@
             </v-avatar>
             <img v-else :src="account.avatar" width="100" class="rounded-full" />
             <p class="text-subtitle-2 text-disabled font-weight-medium my-4">{{ $t('Upload/Change Avatar') }}</p>
-            <v-btn color="primary" size="small">{{ $t('Upload Avatar') }}</v-btn>
+            <input ref="fileInput" type="file" class="d-none" accept="image/png,image/jpeg" @change="onFileChange" />
+            <v-btn color="primary" size="small" @click="triggerFile">{{ $t('Upload Avatar') }}</v-btn>
           </v-card-text>
         </v-card>
       </v-card>
@@ -61,16 +62,49 @@
         </v-card>
       </v-card>
     </v-col>
-  </v-row>
+  
+  <v-dialog v-model="showCropper" max-width="420">
+    <v-card>
+      <v-card-title>{{ $t('Upload Avatar') }}</v-card-title>
+      <v-card-text>
+        <div class="d-flex justify-center">
+          <canvas
+            ref="cropCanvas"
+            class="avatar-crop-canvas"
+            @pointerdown="onPointerDown"
+            @pointermove="onPointerMove"
+            @pointerup="onPointerUp"
+            @pointerleave="onPointerUp"
+          ></canvas>
+        </div>
+        <v-slider
+          v-model="cropScale"
+          :min="minScale"
+          :max="maxScale"
+          step="0.01"
+          class="mt-4"
+          @update:modelValue="onScaleChange"
+        ></v-slider>
+        <v-alert v-if="uploadError" type="error" density="compact" variant="tonal">{{ uploadError }}</v-alert>
+      </v-card-text>
+      <v-card-actions class="justify-end">
+        <v-btn variant="text" @click="showCropper = false">{{ $t('Cancel') }}</v-btn>
+        <v-btn color="primary" :loading="uploading" @click="uploadCroppedAvatar">{{ $t('Confirm') }}</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</v-row>
   <v-snackbar v-model="showSuccess" :timeout="2000" color="success" location="bottom right">
     {{ $t('Details updated successfully') }}
   </v-snackbar>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userApi } from '@/api';
+import serverconfig from '@/serverconfig';
+import axios from '@/utils/axios';
 
 const { t } = useI18n();
 
@@ -91,7 +125,171 @@ const defaultAccount = {
   phone: ''
 };
 
+const normalizeAvatarUrl = (url: string) => {
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url)) return url;
+  const base = (serverconfig as any)?.serverUrl?.replace(/\/$/, '') || '';
+  if (!base) return url;
+  return `${base}${url.startsWith('/') ? '' : '/'}${url}`;
+};
+
 const account: any = ref({ ...defaultAccount });
+
+const fileInput = ref<HTMLInputElement | null>(null);
+const showCropper = ref(false);
+const cropCanvas = ref<HTMLCanvasElement | null>(null);
+const cropImage = ref<HTMLImageElement | null>(null);
+const cropScale = ref(1);
+const minScale = ref(1);
+const maxScale = ref(4);
+const cropOffset = ref({ x: 0, y: 0 });
+const dragging = ref(false);
+const dragStart = ref({ x: 0, y: 0 });
+const dragOrigin = ref({ x: 0, y: 0 });
+const uploadError = ref('');
+const uploading = ref(false);
+let lastScale = 1;
+
+const triggerFile = () => {
+  fileInput.value?.click();
+};
+
+const clamp = (val: number, min: number, max: number) => Math.min(max, Math.max(min, val));
+
+const drawCrop = () => {
+  const canvas = cropCanvas.value;
+  const img = cropImage.value;
+  if (!canvas || !img) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const size = canvas.width;
+  const scale = cropScale.value;
+  const w = img.width * scale;
+  const h = img.height * scale;
+  let x = cropOffset.value.x;
+  let y = cropOffset.value.y;
+  const minX = size - w;
+  const minY = size - h;
+  x = clamp(x, minX, 0);
+  y = clamp(y, minY, 0);
+  cropOffset.value = { x, y };
+  ctx.clearRect(0, 0, size, size);
+  ctx.drawImage(img, x, y, w, h);
+};
+
+const setupCropper = async (img: HTMLImageElement) => {
+  await nextTick();
+  const canvas = cropCanvas.value;
+  if (!canvas) return;
+  const size = 320;
+  canvas.width = size;
+  canvas.height = size;
+  const scale = Math.max(size / img.width, size / img.height);
+  minScale.value = scale;
+  cropScale.value = scale;
+  lastScale = scale;
+  const w = img.width * scale;
+  const h = img.height * scale;
+  cropOffset.value = { x: (size - w) / 2, y: (size - h) / 2 };
+  drawCrop();
+};
+
+const onFileChange = (event: Event) => {
+  uploadError.value = '';
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+
+  if (!['image/jpeg', 'image/png'].includes(file.type)) {
+    uploadError.value = 'Only JPG/PNG allowed (<=2MB).';
+    input.value = '';
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    uploadError.value = 'File too large (max 2MB).';
+    input.value = '';
+    return;
+  }
+
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    cropImage.value = img;
+    showCropper.value = true;
+    setupCropper(img);
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    uploadError.value = 'Failed to load image.';
+  };
+  img.src = url;
+  input.value = '';
+};
+
+const onPointerDown = (event: PointerEvent) => {
+  dragging.value = true;
+  dragStart.value = { x: event.clientX, y: event.clientY };
+  dragOrigin.value = { ...cropOffset.value };
+};
+
+const onPointerMove = (event: PointerEvent) => {
+  if (!dragging.value) return;
+  const dx = event.clientX - dragStart.value.x;
+  const dy = event.clientY - dragStart.value.y;
+  cropOffset.value = { x: dragOrigin.value.x + dx, y: dragOrigin.value.y + dy };
+  drawCrop();
+};
+
+const onPointerUp = () => {
+  dragging.value = false;
+};
+
+const onScaleChange = (val: number) => {
+  const canvas = cropCanvas.value;
+  const img = cropImage.value;
+  if (!canvas || !img) return;
+  const size = canvas.width;
+  const cx = (size / 2 - cropOffset.value.x) / lastScale;
+  const cy = (size / 2 - cropOffset.value.y) / lastScale;
+  cropScale.value = val;
+  cropOffset.value = { x: size / 2 - cx * val, y: size / 2 - cy * val };
+  lastScale = val;
+  drawCrop();
+};
+
+const uploadCroppedAvatar = async () => {
+  uploadError.value = '';
+  const canvas = cropCanvas.value;
+  if (!canvas) return;
+  uploading.value = true;
+  try {
+    const blob: Blob | null = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png', 0.92));
+    if (!blob) {
+      uploadError.value = 'Failed to generate image.';
+      return;
+    }
+    if (blob.size > 2 * 1024 * 1024) {
+      uploadError.value = 'Cropped image too large (max 2MB).';
+      return;
+    }
+    const form = new FormData();
+    form.append('file', blob, 'avatar.png');
+    const res: any = await axios.post('/upload-avatar', form, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    const data = res?.data?.data || res?.data?.user?.data;
+    if (data?.avatar) {
+      account.value.avatar = normalizeAvatarUrl(data.avatar);
+    }
+    showCropper.value = false;
+  } catch (err: any) {
+    uploadError.value = err?.message || 'Upload failed.';
+  } finally {
+    uploading.value = false;
+  }
+};
+
 const isLoading = ref(true);
 const hasData = ref(true);
 
@@ -119,6 +317,7 @@ const updateUserInfo = async () => {
           account.value = {
             ...defaultAccount,
             ...userRes.user.data,
+            avatar: normalizeAvatarUrl(userRes.user.data.avatar || ''),
             // @ts-ignore
             affiliation: userRes.user.data.affiliation || '',
             // @ts-ignore
@@ -151,6 +350,7 @@ onMounted(async () => {
       account.value = {
         ...defaultAccount,
         ...res.user.data,
+        avatar: normalizeAvatarUrl(res.user.data.avatar || ''),
         // @ts-ignore
         affiliation: res.user.data.affiliation || '',
         // @ts-ignore
@@ -175,3 +375,14 @@ onMounted(async () => {
 });
 </script>
 
+
+<style lang="scss">
+  .avatar-crop-canvas {
+    width: 320px;
+    height: 320px;
+    border-radius: 8px;
+    background: #f5f5f5;
+    touch-action: none;
+    cursor: grab;
+  }
+</style>

@@ -199,9 +199,8 @@ const products: Products[] = [
 
 // ==============================|| MOCK SERVICES ||============================== //
 
-// mock.onGet('/api/products/list').reply(200, { products });
-mock.onGet('/api/products/list').reply(() => {
-  return [200, products];
-});
+// Backend is the source of truth for product list.
+// Keep mock data available but pass through to backend for /api/products/list.
+mock.onGet('/api/products/list').passThrough();
 
 export default products;
