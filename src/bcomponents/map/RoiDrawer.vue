@@ -510,39 +510,7 @@ export default defineComponent({
             });
             map.value.addLayer(drawingLayer);
 
-            // 简易的实现放大的控件逻辑
-            const zoomIn = debounce(() => {
-                const view = map.value.getView();
-                const currentZoom = view.getZoom();
-                if (currentZoom !== undefined) {
-                    view.animate({
-                        zoom: currentZoom + 1,
-                        duration: 300
-                    });
-                }
-            }, 300); // 300ms 防抖时间
-
-            if (zoomInControl !== undefined) {
-                zoomInControl.element.addEventListener('zoom-in', () => {
-                    zoomIn();
-                });
-            }
-
-            const zoomOut = debounce(() => {
-                const view = map.value.getView();
-                const currentZoom = view.getZoom();
-                if (currentZoom !== undefined) {
-                    view.animate({
-                        zoom: currentZoom - 1,
-                        duration: 300
-                    });
-                }
-            }, 300); // 300ms 防抖时间
-            if (zoomOutControl !== undefined) {
-                zoomOutControl.element.addEventListener('zoom-out', () => {
-                    zoomOut();
-                });
-            }
+            // 缩放由 BaseControl -> mapHub 统一处理，避免重复触发造成双倍缩放
 
             //开始绘制按钮逻辑
             if (startDrawControl !== undefined) {
