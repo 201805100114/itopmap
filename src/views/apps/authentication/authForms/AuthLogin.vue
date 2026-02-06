@@ -13,7 +13,7 @@ async function submit() {
   error.value = '';
   loading.value = true;
   try {
-    const res = await fetch('/users/authenticate', {
+    const res = await fetch('/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: username.value, password: password.value })
