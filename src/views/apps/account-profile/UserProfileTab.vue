@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-row>
     <v-col cols="12" lg="4">
       <v-card variant="flat">
@@ -95,24 +95,25 @@ const account: any = ref({ ...defaultAccount });
 const isLoading = ref(true);
 const hasData = ref(true);
 
-// 当前服务器是否在处理更新用户操作�?
+// 当前服务器是否在处理更新用户操作�?
 const isUpdating = ref(false);
-// 当前更新操作是否成功�?
+// 当前更新操作是否成功�?
 const showSuccess = ref(false);
 
-// 更新已登录用户的信息�?
+// 更新已登录用户的信息�?
 const updateUserInfo = async () => {
     isUpdating.value = true;
     try {
       const res = await userApi.updateUserInfo({
         // @ts-ignore
         displayName: account.value.displayName,
+        email: account.value.email,
         phone: account.value.phone,
         location: account.value.location,
         affiliation: account.value.affiliation,
       });
       if (true) {
-        // 由于更新接口未返回用户信息，重新获取最新用户数�?
+        // 由于更新接口未返回用户信息，重新获取最新用户数�?
         const userRes = await userApi.getUserInfo();
         if (userRes.status === 'ok' && userRes.user && userRes.user.data) {
           account.value = {
@@ -173,3 +174,4 @@ onMounted(async () => {
   }
 });
 </script>
+
