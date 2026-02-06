@@ -125,6 +125,15 @@ const defaultAccount = {
   phone: ''
 };
 
+const hasAnyUserData = (data: Record<string, any>) => {
+  if (!data) return false;
+  return ['displayName', 'email', 'affiliation', 'location', 'phone', 'avatar'].some((key) => {
+    const value = data[key];
+    if (value === null || value === undefined) return false;
+    return String(value).trim().length > 0;
+  });
+};
+
 const normalizeAvatarUrl = (url: string) => {
   if (!url) return '';
   if (/^https?:\/\//i.test(url)) return url;
@@ -314,20 +323,21 @@ const updateUserInfo = async () => {
         // 由于更新接口未返回用户信息，重新获取最新用户数�?
         const userRes = await userApi.getUserInfo();
         if (userRes.status === 'ok' && userRes.user && userRes.user.data) {
+          const payload = userRes.user.data;
           account.value = {
             ...defaultAccount,
-            ...userRes.user.data,
-            avatar: normalizeAvatarUrl(userRes.user.data.avatar || ''),
+            ...payload,
+            avatar: normalizeAvatarUrl(payload.avatar || ''),
             // @ts-ignore
-            affiliation: userRes.user.data.affiliation || '',
+            affiliation: payload.affiliation || '',
             // @ts-ignore
-            location: userRes.user.data.location || '',
+            location: payload.location || '',
             // @ts-ignore
-            phone: userRes.user.data.phone || '',
+            phone: payload.phone || '',
             // @ts-ignore
-            displayName: userRes.user.data.displayName || ''
+            displayName: payload.displayName || ''
           };
-          hasData.value = true;
+          hasData.value = hasAnyUserData(payload);
         } else {
           account.value = { ...defaultAccount };
           hasData.value = false;
@@ -347,20 +357,21 @@ onMounted(async () => {
   try {
     const res = await userApi.getUserInfo();
     if (res.status === 'ok' && res.user && res.user.data) {
+      const payload = res.user.data;
       account.value = {
         ...defaultAccount,
-        ...res.user.data,
-        avatar: normalizeAvatarUrl(res.user.data.avatar || ''),
+        ...payload,
+        avatar: normalizeAvatarUrl(payload.avatar || ''),
         // @ts-ignore
-        affiliation: res.user.data.affiliation || '',
+        affiliation: payload.affiliation || '',
         // @ts-ignore
-        location: res.user.data.location || '',
+        location: payload.location || '',
         // @ts-ignore
-        phone: res.user.data.phone || '',
+        phone: payload.phone || '',
         // @ts-ignore
-        displayName: res.user.data.displayName || ''
+        displayName: payload.displayName || ''
       };
-      hasData.value = true;
+      hasData.value = hasAnyUserData(payload);
     } else {
       account.value = { ...defaultAccount };
       hasData.value = false;

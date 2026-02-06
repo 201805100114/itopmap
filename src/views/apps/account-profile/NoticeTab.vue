@@ -1,12 +1,51 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
+import axios from '@/utils/axios';
 
 const email1 = ref(true);
 const email2 = ref(false);
 const email3 = ref(false);
+const saving = ref(false);
 
 const { t } = useI18n();
+
+const fetchSettings = async () => {
+  try {
+    const res = await axios.get('/notifications');
+    const data = res.data?.data ?? {};
+    email1.value = Boolean(data.emailNotification);
+    email2.value = Boolean(data.productAndSystemUpdate);
+    email3.value = Boolean(data.userSurvey);
+  } catch (error) {
+    console.error('Failed to load notification settings', error);
+  }
+};
+
+const persistSettings = async () => {
+  try {
+    saving.value = true;
+    await axios.put('/notifications', {
+      emailNotification: email1.value,
+      productAndSystemUpdate: email2.value,
+      userSurvey: email3.value
+    });
+  } catch (error) {
+    console.error('Failed to update notification settings', error);
+  } finally {
+    saving.value = false;
+  }
+};
+
+const handleUpdate = () => persistSettings();
+const handleClear = () => {
+  email1.value = false;
+  email2.value = false;
+  email3.value = false;
+  persistSettings();
+};
+
+onMounted(fetchSettings);
 </script>
 
 <template>
@@ -39,8 +78,8 @@ const { t } = useI18n();
 
             <v-divider class="my-5"></v-divider>
             <div class="text-right">
-              <v-btn color="primary">{{ $t('Update') }}</v-btn>
-              <v-btn color="error" variant="text" class="ml-2">{{ $t('Clear') }}</v-btn>
+              <v-btn color="primary" :loading="saving" :disabled="saving" @click="handleUpdate">{{ $t('Update') }}</v-btn>
+              <v-btn color="error" variant="text" class="ml-2" :disabled="saving" @click="handleClear">{{ $t('Clear') }}</v-btn>
             </div>
           </v-card-text>
         </v-card>
