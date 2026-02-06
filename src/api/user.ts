@@ -21,3 +21,8 @@ export async function updateUserInfo(data: Partial<UserInfo>): Promise<ApiRespon
   }
   return body;
 }
+
+export async function changePassword(data: { oldPassword: string; newPassword: string }): Promise<ApiResponse> {
+  const res = await axios.post<ApiResponse>('/change-password', data);
+  return res.data;
+}
