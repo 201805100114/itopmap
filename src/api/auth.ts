@@ -8,3 +8,8 @@ export async function loginWithCode(code: string, state: string): Promise<ApiRes
   });
   return res.data;
 }
+
+export async function logout(): Promise<ApiResponse> {
+  const res = await axios.post('/logout');
+  return res.data;
+}

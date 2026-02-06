@@ -1,10 +1,22 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import { LoginIcon } from 'vue-tabler-icons';
+import { LoginIcon, LogoutIcon } from 'vue-tabler-icons';
+import { authApi } from '@/api';
 
 const router = useRouter();
 
 function login() {
+  router.push('/auth/login');
+}
+
+async function logout() {
+  try {
+    await authApi.logout();
+  } catch (error) {
+    // ignore logout errors and clear local state
+  }
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
   router.push('/auth/login');
 }
 </script>
@@ -20,6 +32,12 @@ function login() {
           <LoginIcon size="20" class="mr-2" />
         </template>
         <v-list-item-title class="text-subtitle-2">Login</v-list-item-title>
+      </v-list-item>
+      <v-list-item @click="logout" active-color="secondary" rounded="md">
+        <template v-slot:prepend>
+          <LogoutIcon size="20" class="mr-2" />
+        </template>
+        <v-list-item-title class="text-subtitle-2">Logout</v-list-item-title>
       </v-list-item>
     </v-list>
   </div>
