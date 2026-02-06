@@ -605,26 +605,31 @@ export default defineComponent({
             <!-- 开始绘制按钮 -->
             <v-btn class="text-secondary" ref="startDrawButton" color="lightsecondary" rounded="sm" variant="flat"
                 size="middle">
+                <v-tooltip activator="parent" text="开始绘制" location="right" />
                 <EditCircleIcon size="30" />
             </v-btn>
             <!-- 撤销绘制按钮 -->
             <v-btn class="text-secondary" ref="undoDrawButton" color="lightsecondary" rounded="sm" variant="flat"
                 size="middle">
+                <v-tooltip activator="parent" text="撤销绘制" location="right" />
                 <ArrowBackUpIcon size="30" />
             </v-btn>
             <!-- 清除绘制按钮 -->
             <v-btn class="text-secondary" ref="clearDrawButton" color="lightsecondary" rounded="sm" variant="flat"
                 size="middle">
+                <v-tooltip activator="parent" text="清除绘制" location="right" />
                 <TrashIcon size="30" />
             </v-btn>
             <!-- 放大按钮 -->
             <v-btn class="text-secondary" ref="zoomInButton" color="lightsecondary" rounded="sm" variant="flat"
                 size="middle">
+                <v-tooltip activator="parent" text="放大" location="right" />
                 <ZoomInIcon size="30" />
             </v-btn>
             <!-- 缩小按钮 -->
             <v-btn class="text-secondary" ref="zoomOutButton" color="lightsecondary" rounded="sm" variant="flat"
                 size="middle">
+                <v-tooltip activator="parent" text="缩小" location="right" />
                 <ZoomOutIcon size="30" />
             </v-btn>
         </v-sheet>
@@ -634,11 +639,13 @@ export default defineComponent({
             <!-- 图层切换按钮 -->
             <v-btn class="text-secondary layer-switch-toggle" @click="layerToggleShown = !layerToggleShown" rounded="sm"
                 variant="flat" size="middle">
+                <v-tooltip activator="parent" text="底图切换" location="top" />
                 <LayersIntersectIcon size="30" />
             </v-btn>
             <!-- esri-satellite -->
             <v-btn class="text-secondary layersource" v-show="layerToggleShown" @click="toggleLayer(0)" ref="esriButton"
                 rounded="sm" variant="flat" size="middle">
+                <v-tooltip activator="parent" text="ESRI 底图" location="top" />
                 <BrandBingIcon size="30" />
             </v-btn>
             <!-- BingMaps -->
@@ -649,6 +656,7 @@ export default defineComponent({
             <!-- OSM -->
             <v-btn class="text-secondary layersource" v-show="layerToggleShown" @click="toggleLayer(2)" ref="osmButton"
                 rounded="sm" variant="flat" size="middle">
+                <v-tooltip activator="parent" text="OSM 底图" location="top" />
                 <MapIcon size="30" />
             </v-btn>
         </v-btn-toggle>
