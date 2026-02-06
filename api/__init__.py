@@ -5,6 +5,8 @@ from .account import Account
 from .article import ArticleAPI
 from .login import Login, Logout, Me
 from .mapsources import MapSources
+from .billing import Billing
+from .notifications import Notifications
 from .products import ProductsList
 from .upload import UploadAvatar
 from .changepassword import ChangePassword
@@ -17,11 +19,15 @@ api.add_resource(Login, '/api/login')
 api.add_resource(Logout, '/api/logout')
 api.add_resource(Me, '/api/me')
 api.add_resource(MapSources, '/api/map-sources')
+api.add_resource(Billing, '/api/billing')
+api.add_resource(Notifications, '/api/notifications')
 api.add_resource(ProductsList, '/api/products/list')
 api.add_resource(UploadAvatar, '/api/upload-avatar')
 api.add_resource(Account, '/api/get-account')
 api.add_resource(ArticleAPI, '/api/get-article')
 api.add_resource(ChangePassword, '/api/change-password')
 api.add_resource(UpdateAccount, '/api/update-account')
+
+
 
 

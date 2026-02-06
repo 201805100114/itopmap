@@ -1,4 +1,4 @@
-# Copyright 2022 The Casdoor Authors. All Rights Reserved.
+﻿# Copyright 2022 The Casdoor Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@ from sqlalchemy import text
 from config import Config
 import os
 
-# 移动 SQLAlchemy 和 JWTManager 到全局范围，并移除初始化
+# 绉诲姩 SQLAlchemy 鍜?JWTManager 鍒板叏灞€鑼冨洿锛屽苟绉婚櫎鍒濆鍖?
 db = SQLAlchemy()
 jwt = JWTManager()
 
@@ -33,14 +33,34 @@ def create_app():
     app.config['UPLOAD_FOLDER'] = upload_root
     os.makedirs(os.path.join(upload_root, 'avatars'), exist_ok=True)
 
-    # 初始化 SQLAlchemy 和 JWTManager
+    # 鍒濆鍖?SQLAlchemy 鍜?JWTManager
     db.init_app(app)
     jwt.init_app(app)
 
     from api.models import User
     with app.app_context():
         db.create_all()
-        db.session.execute(text("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT, password_hash TEXT, display_name TEXT, email TEXT, avatar TEXT, affiliation TEXT, location TEXT, phone TEXT)"))
+        db.session.execute(text(
+            "CREATE TABLE IF NOT EXISTS users ("
+            "id INTEGER PRIMARY KEY, "
+            "username TEXT, "
+            "password_hash TEXT, "
+            "display_name TEXT, "
+            "email TEXT, "
+            "avatar TEXT, "
+            "affiliation TEXT, "
+            "location TEXT, "
+            "phone TEXT, "
+            "notify_email INTEGER, "
+            "notify_product_update INTEGER, "
+            "notify_user_survey INTEGER, "
+            "tax_id TEXT, "
+            "company_address TEXT, "
+            "invoice_phone TEXT, "
+            "bank_name TEXT, "
+            "bank_account TEXT"
+            ")"
+        ))
         cols = {row[1] for row in db.session.execute(text("PRAGMA table_info(users)"))}
         alter_map = {
             'avatar': 'TEXT',
@@ -49,10 +69,21 @@ def create_app():
             'phone': 'TEXT',
             'display_name': 'TEXT',
             'email': 'TEXT',
+            'notify_email': 'INTEGER',
+            'notify_product_update': 'INTEGER',
+            'notify_user_survey': 'INTEGER',
+            'tax_id': 'TEXT',
+            'company_address': 'TEXT',
+            'invoice_phone': 'TEXT',
+            'bank_name': 'TEXT',
+            'bank_account': 'TEXT',
         }
         for name, col_type in alter_map.items():
             if name not in cols:
                 db.session.execute(text(f"ALTER TABLE users ADD COLUMN {name} {col_type}"))
+        db.session.execute(text("UPDATE users SET notify_email = 0 WHERE notify_email IS NULL"))
+        db.session.execute(text("UPDATE users SET notify_product_update = 0 WHERE notify_product_update IS NULL"))
+        db.session.execute(text("UPDATE users SET notify_user_survey = 0 WHERE notify_user_survey IS NULL"))
         db.session.commit()
         if not User.query.filter_by(username='info@codedthemes.com').first():
             user = User(username='info@codedthemes.com', display_name='Demo User')
@@ -66,7 +97,7 @@ def create_app():
             db.session.add(user)
             db.session.commit()
 
-    # 移动导入语句到这里，防止循环导入
+    # 绉诲姩瀵煎叆璇彞鍒拌繖閲岋紝闃叉寰幆瀵煎叆
     from api import api_blueprint
     app.register_blueprint(api_blueprint)
 
@@ -97,4 +128,3 @@ def create_app():
 if __name__ == '__main__':
     app = create_app()
     app.run('0.0.0.0',debug=True,port=5000)
-
