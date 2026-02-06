@@ -81,10 +81,10 @@ import Casdoor from 'casdoor-vue-sdk';
 
 // 配置Casdoor服务器的连接参数
 const config = {
-  serverUrl: 'https://auth.itopmap.com',
-  clientId: '2e55568ac99670f9e18c',
-  organizationName: 'organization_itopmap',
-  appName: 'application_itopmap',
+  serverUrl: 'http://localhost:8000',// casdoor以生产模式运行使用8000端口，调试模式使用7001端口
+  clientId: '0fd877e6e6488fc02586',
+  organizationName: 'built-in',
+  appName: 'app-built-in',
   redirectPath: '/auth/callback',
 };
 app.use(Casdoor, config);

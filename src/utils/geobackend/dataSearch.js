@@ -11,7 +11,7 @@ export default class searchWfs {
     try {
       let featureRequest = new WFS().writeGetFeature({
         srsName: 'EPSG:3857',
-        featureNS: 'https://geo.itopmap.com/geoserver/users',
+        featureNS: 'http://localhost/geoserver/users',
         featurePrefix: 'users',
         featureTypes: [
           'users:roi01',
@@ -28,7 +28,7 @@ export default class searchWfs {
         outputFormat: 'application/json'
       });
 
-      const response = await fetch('https://geo.itopmap.com/geoserver/users/ows?', {
+      const response = await fetch('http://localhost/geoserver/users/ows?', {
         method: 'POST',
         body: new XMLSerializer().serializeToString(featureRequest)
       });

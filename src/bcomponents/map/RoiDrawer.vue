@@ -642,10 +642,10 @@ export default defineComponent({
                 <BrandBingIcon size="30" />
             </v-btn>
             <!-- BingMaps -->
-            <v-btn class="text-secondary layersource" v-show="layerToggleShown" @click="toggleLayer(1)"
+            <!-- <v-btn class="text-secondary layersource" v-show="layerToggleShown" @click="toggleLayer(1)"
                 ref="bingmapsButton" rounded="sm" variant="flat" size="middle">
                 <WorldIcon size="30" />
-            </v-btn>
+            </v-btn> -->
             <!-- OSM -->
             <v-btn class="text-secondary layersource" v-show="layerToggleShown" @click="toggleLayer(2)" ref="osmButton"
                 rounded="sm" variant="flat" size="middle">

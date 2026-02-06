@@ -39,7 +39,7 @@ const sidebarItem: menu[] = [
     to: '/'
   },
   { divider: true },
-  { header: 'Other' },
+  { header: '其他' },
   {
     title: 'Special Case',
     icon: MenuIcon,
@@ -50,11 +50,11 @@ const sidebarItem: menu[] = [
         icon: CircleIcon,
         to: '/examples/landcover1'
       },
-      {
-        title: 'UrbanWater',
-        icon: CircleIcon,
-        to: '/examples/landcover2'
-      },
+      // {
+      //   title: 'UrbanWater',
+      //   icon: CircleIcon,
+      //   to: '/examples/landcover2'
+      // },
       {
         title: 'UrbanBuilding',
         icon: CircleIcon,
@@ -70,30 +70,30 @@ const sidebarItem: menu[] = [
         icon: CircleIcon,
         to: '/examples/landcover5'
       },
-      {
-        title: 'TobaccoPlant',
-        icon: CircleIcon,
-        to: '/examples/landcover10'
-      },
-      {
-        title: 'UrbanSpace',
-        icon: CircleIcon,
-        to: '/examples/landcover11'
-      },
+      // {
+      //   title: 'TobaccoPlant',
+      //   icon: CircleIcon,
+      //   to: '/examples/landcover10'
+      // },
+      // {
+      //   title: 'UrbanSpace',
+      //   icon: CircleIcon,
+      //   to: '/examples/landcover11'
+      // },
     ]
   },
-  {
-    title: 'Other Case',
-    icon: MenuIcon,
-    to: '#',
-    children: [
-      {
-        title: 'Ecological Value Products (GEP)',
-        icon: CircleIcon,
-        to: '/examples/landcover9'
-      },
-    ]
-  },
+  // {
+  //   title: 'Other Case',
+  //   icon: MenuIcon,
+  //   to: '#',
+  //   children: [
+  //     {
+  //       title: 'Ecological Value Products (GEP)',
+  //       icon: CircleIcon,
+  //       to: '/examples/landcover9'
+  //     },
+  //   ]
+  // },
   { divider: true },
 
   {
@@ -205,7 +205,7 @@ const sidebarItem: menu[] = [
   { divider: true },
 
   {
-    title: 'Contact Us',
+    title: '关于我们',
     icon: PhoneCallIcon,
     to: '/aboutus/timeline',
   },

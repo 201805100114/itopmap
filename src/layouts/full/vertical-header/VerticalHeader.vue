@@ -70,16 +70,16 @@ const ThemeIcon = computed(() => {
       
     </v-btn>
 
-    <v-sheet v-if="showSearch" class="search-sheet v-col-12">
+    <!-- <v-sheet v-if="showSearch" class="search-sheet v-col-12">
       <Searchbar :closesearch="searchbox" />
-    </v-sheet>
+    </v-sheet> -->
 
     <!-- ---------------------------------------------- -->
     <!-- Search part -->
     <!-- ---------------------------------------------- -->
-    <v-sheet class="mx-3 v-col-3 v-col-xl-2 v-col-lg-4 d-none d-lg-block">
+    <!-- <v-sheet class="mx-3 v-col-3 v-col-xl-2 v-col-lg-4 d-none d-lg-block">
       <Searchbar />
-    </v-sheet>
+    </v-sheet> -->
 
     <!---/Search part -->
 

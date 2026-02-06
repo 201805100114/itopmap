@@ -86,7 +86,7 @@ const MainRoutes = {
     {
       name: 'StarterNew',
       path: '/roiworkspace',
-      component: () => import('@/views/apps/roiworkspace/ItopMapOrderEntry.vue')
+      component: () => import('@/views/apps/roiworkspace/ItopMapOrderEntryOld.vue')
     }  
   ]
 };

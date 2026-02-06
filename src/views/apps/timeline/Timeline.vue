@@ -7,7 +7,7 @@ import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 
-const page = ref({ title: '示例页面' });
+const page = ref({ title: '关于我们' });
 const breadcrumbs = ref([
   {
     text: '仪表盘',
@@ -15,7 +15,7 @@ const breadcrumbs = ref([
     href: '#'
   },
   {
-    text: '示例页面',
+    text: '关于我们',
     disabled: true,
     href: '#'
   }

@@ -6,7 +6,8 @@ import vue from '@vitejs/plugin-vue';
 import vuetify from 'vite-plugin-vuetify';
 import { visualizer } from 'rollup-plugin-visualizer';
 import compression from 'vite-plugin-compression';
-
+// @ts-ignore
+import config  from './src/serverconfig'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
@@ -73,7 +74,7 @@ export default defineConfig({
     // },
     proxy: {
       '/api': {
-        target: 'http://159.75.168.204:8000/', // 你的中继服务器地址
+        target: config.serverUrl,
         changeOrigin: true,
         rewrite: path => path,
       }

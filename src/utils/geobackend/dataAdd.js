@@ -22,7 +22,7 @@ export default class useWfs {
       let featObject = WFSTSerializer.writeTransaction([this.feature], null, null, {
         featureType: 'roi_merge01',
         featurePrefix: 'users',
-        featureNS: 'https://geo.itopmap.com/geoserver/users',
+        featureNS: 'http://localhost/geoserver/users',
         srsName: 'EPSG:3857'
       });
 
@@ -43,7 +43,7 @@ export default class useWfs {
     let featObject = WFSTSerializer.writeTransaction(null, null, [this.feature], {
       featureType: 'TestLoading:testgeoserverwfs', //图层名
       featurePrefix: 'TestLoading',
-      featureNS: 'https://geo.itopmap.com/geoserver/TestLoading', //命名空间uri
+      featureNS: 'http://localhost/geoserver/TestLoading', //命名空间uri
       srsName: 'EPSG:4326'
     });
     //创建请求
@@ -59,7 +59,7 @@ export default class useWfs {
     let featObject = WFSTSerializer.writeTransaction(null, [this.feature], null, {
       featureType: 'TestLoading:testgeoserverwfs',
       featurePrefix: 'TestLoading:testgeoserverwfs',
-      featureNS: 'https://geo.itopmap.com/geoserver/TestLoading',
+      featureNS: 'http://localhost/geoserver/TestLoading',
       srsName: 'EPSG:4326'
     });
     //创建请求
@@ -72,7 +72,7 @@ export default class useWfs {
   //发送数据请求
   wfsSend(request, featString) {
     return new Promise((resolve, reject) => {
-      request.open('POST', 'https://geo.itopmap.com/geoserver/users/ows?');
+      request.open('POST', 'http://localhost/geoserver/users/ows?');
       request.setRequestHeader('Content-Type', 'text/xml');
       request.send(featString);
       request.onreadystatechange = function () {
