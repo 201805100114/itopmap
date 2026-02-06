@@ -1,10 +1,12 @@
-from flask import Blueprint
+﻿from flask import Blueprint
 from flask_restful import Api
 
 from .account import Account
 from .article import ArticleAPI
 from .login import Login, Logout, Me
 from .mapsources import MapSources
+from .products import ProductsList
+from .upload import UploadAvatar
 from .changepassword import ChangePassword
 from .updateaccount import UpdateAccount
 
@@ -15,7 +17,11 @@ api.add_resource(Login, '/api/login')
 api.add_resource(Logout, '/api/logout')
 api.add_resource(Me, '/api/me')
 api.add_resource(MapSources, '/api/map-sources')
+api.add_resource(ProductsList, '/api/products/list')
+api.add_resource(UploadAvatar, '/api/upload-avatar')
 api.add_resource(Account, '/api/get-account')
 api.add_resource(ArticleAPI, '/api/get-article')
 api.add_resource(ChangePassword, '/api/change-password')
 api.add_resource(UpdateAccount, '/api/update-account')
+
+

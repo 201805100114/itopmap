@@ -29,6 +29,10 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
+    upload_root = os.path.abspath(os.path.join(os.path.dirname(__file__), 'uploads'))
+    app.config['UPLOAD_FOLDER'] = upload_root
+    os.makedirs(os.path.join(upload_root, 'avatars'), exist_ok=True)
+
     # 初始化 SQLAlchemy 和 JWTManager
     db.init_app(app)
     jwt.init_app(app)
@@ -83,6 +87,10 @@ def create_app():
                 return send_from_directory(dist_dir, 'index.html')
         else:
             return api_blueprint
+
+    @app.route('/uploads/<path:filename>')
+    def uploaded_file(filename):
+        return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
 
     return app
 
