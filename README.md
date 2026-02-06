@@ -35,3 +35,10 @@ flask run --host 0.0.0.0
 ```
 
 如果没有出现错误信息，后端已经成功启动！
+
+# 虚拟环境安装
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
