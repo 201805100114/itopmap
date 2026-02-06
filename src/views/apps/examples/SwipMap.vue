@@ -27,6 +27,7 @@ import 'ol/ol.css';
 import {
     allUnitMapSourceInfo
 } from "./swipMapConfig";
+import { mapApi } from '@/api';
 // 加载影像的逻辑
 import {
     setSource
@@ -86,14 +87,34 @@ export default defineComponent({
             debouncedRender(); // 确保最后一次更新
         };
 
+        const mapSources = ref<Record<string, any> | null>(null);
+
+        const loadMapSources = async () => {
+            if (mapSources.value) return mapSources.value;
+            try {
+                const res: any = await mapApi.getMapSources();
+                if (res?.data) {
+                    mapSources.value = res.data;
+                } else {
+                    mapSources.value = res || null;
+                }
+            } catch (error) {
+                console.warn('Failed to load map sources from backend, fallback to local config.', error);
+                mapSources.value = allUnitMapSourceInfo;
+            }
+            return mapSources.value;
+        };
+
+
         let map: any;
         // 根据路由获取对应专题地图的配置
-        const getMapInfo = (mapId: string) => {
+        const getMapInfo = async (mapId: string) => {
             if (!mapId) {
                 console.error('Invalid route, map identifier not found.');
                 return;
             }
-            const mapInfo = allUnitMapSourceInfo[mapId];
+            const sources = await loadMapSources();
+            const mapInfo = sources ? sources[mapId] : undefined;
             if (!mapInfo) {
                 console.error('Invalid map identifier, map information not found.');
                 return;
@@ -116,7 +137,7 @@ export default defineComponent({
                 map = null;
             }
             try {
-                const mapInfo = getMapInfo(props.mapIdentifiers);
+                const mapInfo = await getMapInfo(props.mapIdentifiers);
                 if (mapInfo) {
                     const zoom = 4;
                     const maxZoom = 22;
@@ -197,7 +218,7 @@ export default defineComponent({
         };
         onMounted(async () => {
             await updateClientHeight();
-            setMap();
+            await setMap();
         });
         onUnmounted(() => {
             map.setTarget(null);
