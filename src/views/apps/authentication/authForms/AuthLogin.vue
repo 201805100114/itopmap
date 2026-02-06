@@ -1,95 +1,74 @@
-<script lang="ts">
-import {
-    defineComponent,
-    getCurrentInstance,
-    ref,
-    onMounted,
-    nextTick
-} from "vue";
+<script setup lang="ts">
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default defineComponent({
-    setup() {
-        const instance = getCurrentInstance();
-        const signinUrl = ref("");
-        const width = "100%";
-        const height = "500px";
-        const iframeRef = ref<HTMLIFrameElement | null>(null);
-        const firstLoad = ref(true);
+const router = useRouter();
 
-        onMounted(() => {
-            if (instance && instance.proxy) {
-                const proxy = instance.proxy as any;
-                signinUrl.value = proxy.getSigninUrl();
-            }
-        });
+const username = ref('info@codedthemes.com');
+const password = ref('admin123');
+const loading = ref(false);
+const error = ref('');
 
-        const handleIFrameLoad = () => {
-            if (firstLoad.value) {
-                firstLoad.value = false;
-                return;
-            }
-            nextTick(() => {
-                if (iframeRef.value) {
-                    const newUrl = iframeRef.value.contentWindow!.location.href;
-                    if (newUrl !== signinUrl.value) {
-                        window.open(newUrl);
-                    }
-                }
-            });
-        };
-        return {
-            signinUrl,
-            width,
-            height,
-            iframeRef,
-            handleIFrameLoad
-        };
-    },
-});
+async function submit() {
+  error.value = '';
+  loading.value = true;
+  try {
+    const res = await fetch('/users/authenticate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username.value, password: password.value })
+    });
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : {};
+    if (!res.ok) {
+      throw new Error(data?.message || 'Login failed');
+    }
+    localStorage.setItem('token', data.token || '');
+    localStorage.setItem('user', JSON.stringify(data));
+    router.push('/roiworkspace');
+  } catch (err: any) {
+    error.value = err?.message || 'Login failed';
+  } finally {
+    loading.value = false;
+  }
+}
 </script>
 
 <template>
-<v-row>
-    <v-col class="d-flex align-center">
-        <!-- chatgpt -->
-        <iframe ref="iframeRef" :src="signinUrl" width="100%" :height="height" style="border-radius: 20px" frameborder="0" scrolling="auto" @load="handleIFrameLoad" loading="lazy"></iframe>
-    </v-col>
-</v-row>
+  <v-form @submit.prevent="submit" class="loginForm">
+    <v-text-field
+      v-model="username"
+      label="Username"
+      variant="outlined"
+      color="primary"
+      class="mb-4"
+      autocomplete="username"
+      hide-details
+    />
+    <v-text-field
+      v-model="password"
+      label="Password"
+      type="password"
+      variant="outlined"
+      color="primary"
+      class="mb-4"
+      autocomplete="current-password"
+      hide-details
+    />
+    <v-btn color="primary" type="submit" :loading="loading" block>Login</v-btn>
+    <v-alert v-if="error" type="error" class="mt-4" density="compact" border="start" variant="tonal">
+      {{ error }}
+    </v-alert>
+    <div class="text-caption text-medium-emphasis mt-3">
+      Default account: info@codedthemes.com / admin123
+    </div>
+  </v-form>
 </template>
 
 <style lang="scss">
-.custom-devider {
-    border-color: rgba(0, 0, 0, 0.08) !important;
-}
-
-.googleBtn {
-    border-color: rgba(0, 0, 0, 0.08);
-    margin: 30px 0 20px 0;
-}
-
-.outlinedInput .v-field {
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: none;
-}
-
-.orbtn {
-    padding: 2px 40px;
-    border-color: rgba(0, 0, 0, 0.08);
-    margin: 20px 15px;
-}
-
-.pwdInput {
-    position: relative;
-
-    .v-input__append {
-        position: absolute;
-        right: 10px;
-    }
-}
-
 .loginForm {
-    .v-text-field .v-field--active input {
-        font-weight: 500;
-    }
+  .v-text-field .v-field--active input {
+    font-weight: 500;
+  }
 }
 </style>

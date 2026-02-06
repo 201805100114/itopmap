@@ -1,23 +1,11 @@
 <script setup lang="ts">
-import { getCurrentInstance } from 'vue';
+import { useRouter } from 'vue-router';
 import { LoginIcon } from 'vue-tabler-icons';
 
-interface ComponentInstance {
-  proxy: {
-    getSigninUrl: () => string;
-    getSignupUrl: () => string;
-  };
-}
-// @ts-ignore
-const instance = getCurrentInstance() as ComponentInstance | null;
+const router = useRouter();
 
 function login() {
-  const signinUrl = instance?.proxy?.getSigninUrl();
-  if (signinUrl) {
-    window.location.href = signinUrl;
-  } else {
-    console.error('Signin URL is not available');
-  }
+  router.push('/auth/login');
 }
 </script>
 
