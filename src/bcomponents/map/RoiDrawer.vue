@@ -13,7 +13,8 @@ import {
     ref,
     defineComponent,
     onMounted,
-    onUnmounted
+    onUnmounted,
+    watch
 } from 'vue';
 import {
     EditCircleIcon,
@@ -97,10 +98,11 @@ export default defineComponent({
         }, 1000);
         window.addEventListener('scroll', handleScroll);
 
-        let map: any = null; //在当前组件中使用的openlayer map对象
+        const map = ref<any | null>(null); //在当前组件中使用的openlayer map对象
         // 以下函数用于获取子组件OpenlayerMap.vue中的map对象
         const handleMapInitialized = (childMap: any) => {
-            map = childMap;
+            const mapInstance = childMap?.value ?? childMap ?? null;
+            map.value = mapInstance;
         }
 
         // 用于监听绘制过程中的变化
@@ -125,6 +127,9 @@ export default defineComponent({
         }
 
         const drawEndHandler = function () {
+            if (!sketch || !sketch.getGeometry || !sketch.getGeometry()) {
+                return;
+            }
             // map.value.removeInteraction(draw)在此处经测试不能移除绘制交互，以下代码为修改后版本用于移除绘制交互
             let drawInteraction;
             map.value.getInteractions().forEach(function (interaction: Draw) {
@@ -365,7 +370,10 @@ export default defineComponent({
             clearDrawing();
         };
 
-        onMounted(async () => {
+        const mapReady = ref(false);
+        const initMapBindings = async () => {
+            if (!map.value || mapReady.value) return;
+            mapReady.value = true;
             // 判断一下userEcommerceRoiStore中是否有feature，如果有，就将feature添加到地图中
             if (ecommerceRoiStore.feature) {
                 drawingSource.addFeature(ecommerceRoiStore.feature as Feature);
@@ -464,9 +472,15 @@ export default defineComponent({
 
             // 将控件添加到地图中
             if (map.value !== null) {
-                map.value.addControl(osmControl);
-                map.value.addControl(bingmapsControl);
-                map.value.addControl(esriControl);
+                if (osmControl) {
+                    map.value.addControl(osmControl);
+                }
+                if (bingmapsControl) {
+                    map.value.addControl(bingmapsControl);
+                }
+                if (esriControl) {
+                    map.value.addControl(esriControl);
+                }
             } else {
                 // handle the case where map is null
             }
@@ -554,7 +568,25 @@ export default defineComponent({
             mapHub.on('绘制:开始', handleDrawStartBus);
             mapHub.on('绘制:撤销', handleDrawUndoBus);
             mapHub.on('绘制:清除', handleDrawClearBus);
+
+        };
+
+        onMounted(() => {
+            if (map.value) {
+                initMapBindings();
+                return;
+            }
+            let stop: (() => void) | undefined;
+            stop = watch(
+                () => map.value,
+                (val) => {
+                    if (!val) return;
+                    initMapBindings();
+                    if (stop) stop();
+                }
+            );
         });
+
         onUnmounted(() => {
             if (map && map.value) {
                 map.value.un('pointermove', pointerMoveHandler);

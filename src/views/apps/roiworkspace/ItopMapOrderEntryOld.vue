@@ -4,6 +4,7 @@ import {
     defineComponent,
     onMounted,
     onUnmounted,
+    watch,
 } from 'vue';
 import {
     useRouter,
@@ -63,7 +64,7 @@ import {
 export default defineComponent({
     setup() {
         const mapHub = initGlobalMapHub();
-        let map: any = null
+        const map = ref<any | null>(null);
         const showCard = ref(false); //点击地图上的矢量，roi信息卡片是否展示
         const roiCardTitle = ref(''); //点击地图上的矢量，弹出卡片的标题
         const roiCardContent = ref('');//点击地图上的矢量，弹出卡片的内容
@@ -76,7 +77,9 @@ export default defineComponent({
         const defaultZoom = 8;
 
         const handleMapInitialized = (childMap: any) => {
-            map = childMap;
+            const mapInstance = childMap?.value ?? childMap ?? null;
+            map.value = mapInstance;
+            if (!map.value) return;
             // 设置初始视图
             map.value.setView(new View({
                 center: chengduCoord,
@@ -124,7 +127,11 @@ export default defineComponent({
             router.push(roiCardRouter.value);
         };
 
-        onMounted(async () => {
+        const mapReady = ref(false);
+        const initMapBindings = async () => {
+            if (!map.value || mapReady.value) return;
+            mapReady.value = true;
+
             const filter = null;
 
             // 专题案例ROI数据
@@ -199,6 +206,22 @@ export default defineComponent({
             mapHub.on('ROI:切换', handleToggleRoiBus);
             mapHub.on('订单:提交', handleSubmitOrderBus);
             mapHub.on('专题:切换', handleSpecialcasesBus);
+        };
+
+        onMounted(() => {
+            if (map.value) {
+                initMapBindings();
+                return;
+            }
+            let stop: (() => void) | undefined;
+            stop = watch(
+                () => map.value,
+                (val) => {
+                    if (!val) return;
+                    initMapBindings();
+                    if (stop) stop();
+                }
+            );
         });
 
         onUnmounted(() => {
