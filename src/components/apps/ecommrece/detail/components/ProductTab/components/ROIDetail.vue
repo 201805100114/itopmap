@@ -67,6 +67,25 @@ watch(roiFile, (files) => {
     if (files && files.length > 1) {
         roiFile.value = files.slice(0, 1);
     }
+    if (!files || files.length === 0) {
+        roiStore.setRoiGeojson('');
+        return;
+    }
+    const file = files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        const text = typeof reader.result === 'string' ? reader.result : '';
+        roiStore.setRoiGeojson(text);
+    };
+    reader.onerror = () => {
+        roiStore.setRoiGeojson('');
+    };
+    reader.readAsText(file);
+});
+
+watch(dateRange, (val) => {
+    store.setSelectedDateRange(val);
 });
 
 const downloadRoi = () => {

@@ -6,17 +6,23 @@ import AddressCard from './AddressCard.vue';
 import AddCard from './AddCard.vue';
 import Thankyou from './Thankyou.vue';
 import { useI18n } from 'vue-i18n';
+import { orderApi } from '@/api';
+import { useEcommerceRoiStore } from '@/stores/apps/eCommerce/roi';
+import { currentDrawingRoiArea } from '@/stores/form';
 // import Productimg from 'src/components/apps/ecommrece/detail/Productimg.vue';
 
 const { t } = useI18n();
 
 const payment = ref('paypal');
-const dialog = ref(false);
 const thankyou = ref(false);
+const submitting = ref(false);
+const submitError = ref('');
 
 const delivery = ref('free');
 
 const store = useEcomStore();
+const roiStore = useEcommerceRoiStore();
+const formStore = currentDrawingRoiArea();
 onMounted(() => {
   store.fetchAddress();
 });
@@ -24,6 +30,61 @@ onMounted(() => {
 const getCart = computed(() => {
   return store.cart;
 });
+
+const handleSubmitOrder = async () => {
+  submitError.value = '';
+  if (!store.cart || store.cart.length === 0) {
+    submitError.value = t('Cart is empty');
+    return;
+  }
+  submitting.value = true;
+  try {
+    store.setPaymentMethod(payment.value);
+    store.getsubTotal();
+    store.getDiscount();
+    store.getTotal();
+      const payload = {
+        items: store.cart.map((item: any) => ({
+          productId: item.id,
+          name: item.name,
+          qty: item.qty,
+          salePrice: item.salePrice,
+          offerPrice: item.offerPrice
+        })),
+        shipping: {
+          name: store.shippingName || '',
+          phone: store.shippingPhone || '',
+          email: store.shippingEmail || '',
+          address: store.shippingAddress || ''
+        },
+        invoice: {
+          title: store.invoiceTitle || '',
+          taxId: store.invoiceTaxId || ''
+        },
+        paymentMethod: payment.value,
+        roiGeojson: roiStore.roiGeojson || '',
+        roiArea: formStore.getUserSubmittedOrderRoiArea || '',
+        dateRange: store.selectedDateRange,
+        modelSelection: store.selectedModelType
+        ? { type: store.selectedModelType, value: store.selectedModelValue }
+        : null,
+      additionalRequirement: store.additionalRequirement || '',
+      total: store.total,
+      source: roiStore.roiGeojson ? 'roiworkspace' : 'product'
+    };
+    const res = await orderApi.createOrder(payload);
+    if (res?.status === 'ok') {
+      store.setLastOrderId(res?.data?.id ?? res?.data?.orderId ?? null);
+      thankyou.value = true;
+    } else {
+      submitError.value = res?.message || t('Submit failed');
+    }
+  } catch (error: any) {
+    submitError.value = error?.message || t('Submit failed');
+  } finally {
+    submitting.value = false;
+  }
+};
 </script>
 
 <template>
@@ -103,17 +164,22 @@ const getCart = computed(() => {
         </v-row>
       </v-radio-group>
       <!-- 支付按钮 -->
-    <v-row>  
+      <v-row>  
       <v-col cols="12">
-      <div class="d-flex justify-end align-end">
-        <v-btn color="primary" @click="thankyou = true">{{ $t('Submit Order') }}</v-btn>
-        <!-- Modal -->
-        <v-dialog max-width="750">
-          <Thankyou />
-        </v-dialog>
-      </div>
-    </v-col>
-  </v-row>
+        <v-alert v-if="submitError" type="error" density="compact" variant="tonal" class="mb-3">
+          {{ submitError }}
+        </v-alert>
+        <div class="d-flex justify-end align-end">
+          <v-btn color="primary" :loading="submitting" :disabled="submitting" @click="handleSubmitOrder">
+            {{ $t('Submit Order') }}
+          </v-btn>
+          <!-- Modal -->
+          <v-dialog v-model="thankyou" max-width="750">
+            <Thankyou :order-id="store.lastOrderId" />
+          </v-dialog>
+        </div>
+      </v-col>
+    </v-row>
     </v-col>
   </v-row>
 </template>

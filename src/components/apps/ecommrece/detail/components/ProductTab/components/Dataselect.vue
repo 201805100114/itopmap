@@ -20,6 +20,7 @@ const cnnBased = ref(cnnBasedModels);
 const selectedExtractModelItems = ref(null);
 const selectedAttentionMechanisms = ref(null);
 const selectedCnnBasedModels = ref(null);
+const additionalRequirement = ref('');
 
 const validateForm = () => {
     const selections = [
@@ -32,7 +33,30 @@ const validateForm = () => {
     Store.ModelFormValidation(formValid);
 };
 
-watch([selectedAttentionMechanisms, selectedCnnBasedModels, selectedExtractModelItems], validateForm);
+const syncSelection = () => {
+    if (selectedAttentionMechanisms.value) {
+        Store.setSelectedModel('attention', selectedAttentionMechanisms.value);
+        return;
+    }
+    if (selectedCnnBasedModels.value) {
+        Store.setSelectedModel('cnn', selectedCnnBasedModels.value);
+        return;
+    }
+    if (selectedExtractModelItems.value) {
+        Store.setSelectedModel('extract', selectedExtractModelItems.value);
+        return;
+    }
+    Store.clearSelectedModel();
+};
+
+watch([selectedAttentionMechanisms, selectedCnnBasedModels, selectedExtractModelItems], () => {
+    validateForm();
+    syncSelection();
+});
+
+watch(additionalRequirement, (val) => {
+    Store.setAdditionalRequirement(val || '');
+});
 
 validateForm();
 </script>
@@ -72,8 +96,15 @@ validateForm();
             <UiParentCard :title="t('Additional Information')">
                 <v-row class="pb-6">
                     <v-col cols="12" lg="12">
-                        <v-textarea filled auto-grow :label="t('Other Requirement')" variant="outlined" rows="5"
-                            color="primary"></v-textarea>
+                        <v-textarea
+                          v-model="additionalRequirement"
+                          filled
+                          auto-grow
+                          :label="t('Other Requirement')"
+                          variant="outlined"
+                          rows="5"
+                          color="primary"
+                        ></v-textarea>
                     </v-col>
                 </v-row>
             </UiParentCard>

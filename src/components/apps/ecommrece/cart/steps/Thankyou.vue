@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue';
 import completed from '@/assets/images/e-commerce/completed.png';
+
+const props = defineProps<{
+  orderId?: string | number | null;
+}>();
 </script>
 
 <template>
@@ -8,7 +11,10 @@ import completed from '@/assets/images/e-commerce/completed.png';
     <v-card-item class="py-8 text-center">
       <h1 class="text-h1">Thank you for order!</h1>
       <p class="text-medium-emphasis mt-3 mb-2">We will send a process notification, before it delivered.</p>
-      <p>Your order id: <span class="text-primary">dff796c4-1a08-5768-97e3-bd65d98b1559</span></p>
+      <p>
+        Your order id:
+        <span class="text-primary">{{ props.orderId || 'N/A' }}</span>
+      </p>
       <img :src="completed" alt="Thankyou" class="w-100 my-6" />
       <small class="text-medium-emphasis">If you have any query or questions regarding purchase items, then fell to get in contact us</small
       ><br />

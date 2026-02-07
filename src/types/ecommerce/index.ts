@@ -113,7 +113,18 @@ export interface ProductStateProps {
   isRoiFormValid: boolean;
   selectedProductDetails?: String;
   userSubmittedOrderRoiArea: null;
-  selectedDateRange: null;
+  selectedDateRange: dataRange | null;
+  selectedModelType?: string | null;
+  selectedModelValue?: string | null;
+  additionalRequirement?: string;
+  paymentMethod?: string;
+  lastOrderId?: string | number | null;
+  shippingName?: string;
+  shippingPhone?: string;
+  shippingEmail?: string;
+  shippingAddress?: string;
+  invoiceTitle?: string;
+  invoiceTaxId?: string;
   CurrentProductID:any;
 }
 export interface UserSubmittedOrderRoiAreaState {

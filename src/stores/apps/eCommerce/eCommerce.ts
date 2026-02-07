@@ -21,6 +21,17 @@ export const useEcomStore = defineStore({
     selectedProductDetails: '',
     userSubmittedOrderRoiArea: null,
     selectedDateRange: null,
+    selectedModelType: null,
+    selectedModelValue: null,
+    additionalRequirement: '',
+    paymentMethod: '',
+    lastOrderId: null,
+    shippingName: '',
+    shippingPhone: '',
+    shippingEmail: '',
+    shippingAddress: '',
+    invoiceTitle: '',
+    invoiceTaxId: '',
     CurrentProductID:null,
   }),
   getters: {},
@@ -91,6 +102,43 @@ export const useEcomStore = defineStore({
     },
     RoiFormValidation(isValid: boolean) {
       this.isRoiFormValid = isValid;
+    },
+    setSelectedDateRange(range: any) {
+      this.selectedDateRange = range;
+    },
+    setSelectedModel(type: string, value: string) {
+      this.selectedModelType = type;
+      this.selectedModelValue = value;
+    },
+    clearSelectedModel() {
+      this.selectedModelType = null;
+      this.selectedModelValue = null;
+    },
+    setAdditionalRequirement(text: string) {
+      this.additionalRequirement = text;
+    },
+    setPaymentMethod(method: string) {
+      this.paymentMethod = method;
+    },
+    setShippingInfo(payload: { name?: string; phone?: string; email?: string; address?: string }) {
+      if (payload.name !== undefined) this.shippingName = payload.name;
+      if (payload.phone !== undefined) this.shippingPhone = payload.phone;
+      if (payload.email !== undefined) this.shippingEmail = payload.email;
+      if (payload.address !== undefined) this.shippingAddress = payload.address;
+    },
+    setInvoiceInfo(payload: { title?: string; taxId?: string }) {
+      if (payload.title !== undefined) this.invoiceTitle = payload.title;
+      if (payload.taxId !== undefined) this.invoiceTaxId = payload.taxId;
+    },
+    setLastOrderId(orderId: string | number | null) {
+      this.lastOrderId = orderId;
+    },
+    clearOrderDraft() {
+      this.selectedDateRange = null;
+      this.selectedModelType = null;
+      this.selectedModelValue = null;
+      this.additionalRequirement = '';
+      this.paymentMethod = '';
     },
     //qty
     incrementQty(item: any) {

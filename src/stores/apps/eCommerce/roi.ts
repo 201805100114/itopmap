@@ -29,6 +29,9 @@ export const useEcommerceRoiStore = defineStore({
         this.roiGeojson = '';
       }
     },
+    setRoiGeojson(geojson: string) {
+      this.roiGeojson = geojson || '';
+    },
     clearFeature() {
       this.feature = null;
       this.roiGeojson = '';
