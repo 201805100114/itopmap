@@ -87,7 +87,19 @@ const MainRoutes = {
       name: 'StarterNew',
       path: '/roiworkspace',
       component: () => import('@/views/apps/roiworkspace/ItopMapOrderEntryOld.vue')
-    }  
+    },
+    {
+      name: 'Admin Orders',
+      path: '/admin/orders',
+      component: () => import('@/views/apps/admin/AdminOrders.vue'),
+      meta: { requiresAdmin: true }
+    },
+    {
+      name: 'Admin Order Detail',
+      path: '/admin/orders/:id',
+      component: () => import('@/views/apps/admin/AdminOrderDetail.vue'),
+      meta: { requiresAdmin: true }
+    }
   ]
 };
 export default MainRoutes;

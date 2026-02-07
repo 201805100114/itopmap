@@ -16,6 +16,8 @@ import Vue3EasyDataTable from 'vue3-easy-data-table';
 import { createI18n } from 'vue-i18n';
 import messages from '@/utils/locales/messages';
 import TawkMessengerVue from '@tawk.to/tawk-messenger-vue-3';
+import axios from '@/utils/axios';
+import { setGeoserverBaseUrl } from '@/utils/geobackend/geoserver';
 import { initGlobalMapHub } from '@/utils/mapHub';
 import "vue3-openlayers/vue3-openlayers.css";
 import OpenLayersMap, {
@@ -60,6 +62,20 @@ if (import.meta.env.VITE_ENABLE_MOCK === 'true') {
   import('./_mockApis');
   fakeBackend();
 }
+
+async function initGeoserverConfig() {
+  try {
+    const res = await axios.get('/geoserver-config');
+    const data = res.data?.data ?? res.data;
+    if (data?.baseUrl) {
+      setGeoserverBaseUrl(data.baseUrl);
+    }
+  } catch (error) {
+    console.warn('Failed to load geoserver config:', error);
+  }
+}
+
+void initGeoserverConfig();
 
 app.use(router);
 app.use(VMdPreview);

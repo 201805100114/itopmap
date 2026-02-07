@@ -98,7 +98,7 @@ function AddCart(p) {
   <v-row>
     <v-col cols>
       <v-row v-if="filteredProducts.length >= 1">
-        <v-col :lg="toggleSide ? '2' : '2'" cols="12" v-for="product in filteredProducts" :key="product.id">
+        <v-col cols="12" sm="6" md="4" lg="3" xl="2" v-for="product in filteredProducts" :key="product.id">
           <ProductItemVue
             :name="product.name"
             :image="product.image"

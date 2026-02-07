@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue';
+import { computed } from 'vue';
 import { useCustomizerStore } from '../../../stores/customizer';
 import sidebarItems from './sidebarItem';
 
@@ -9,7 +9,29 @@ import NavCollapse from './NavCollapse/NavCollapse.vue';
 import Logo from '../logo/Logo.vue';
 
 const customizer = useCustomizerStore();
-const sidebarMenu = shallowRef(sidebarItems);
+
+const isAdmin = computed(() => {
+  try {
+    const stored = JSON.parse(localStorage.getItem('user') || '{}');
+    return (stored?.user?.role || stored?.role || '') === 'admin';
+  } catch {
+    return false;
+  }
+});
+
+const filterMenu = (items: any[]) => {
+  return items
+    .filter((item) => !item.adminOnly || isAdmin.value)
+    .map((item) => {
+      if (item.children) {
+        return { ...item, children: filterMenu(item.children) };
+      }
+      return item;
+    })
+    .filter((item) => !item.children || item.children.length > 0 || item.header || item.divider);
+};
+
+const sidebarMenu = computed(() => filterMenu(sidebarItems));
 </script>
 
 <template>

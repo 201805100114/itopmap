@@ -47,10 +47,12 @@ const handleAddToCart = () => {
           <!-- 商品简介 -->
           <p class="text-medium-emphasis descriptionH overflow-hidden text-truncate">{{ $t(desc!) }}</p>
           <!-- 评分 -->
-          <div class="text-medium-emphasis align-center d-flex mb-3 gap-2">
+          <div class="text-medium-emphasis align-center d-flex gap-2">
             <v-rating color="warning" half-increments size="small" v-model="rate" density="compact"> </v-rating>
             <small>({{ rating }}+)</small>
-            <span class="ms-auto text-caption">{{ $t('Views') }} {{ popularity ?? 0 }}</span>
+          </div>
+          <div class="text-caption text-medium-emphasis text-end mb-3 views-line">
+            {{ $t('Views') }} {{ popularity ?? 0 }}
           </div>
           <!-- 价格 -->
           <div class="d-flex align-center gap-2">
@@ -78,5 +80,9 @@ const handleAddToCart = () => {
 .router-link-active {
   text-decoration: none;
   color: black;
+}
+
+.views-line {
+  white-space: nowrap;
 }
 </style>

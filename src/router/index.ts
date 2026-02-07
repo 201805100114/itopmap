@@ -23,9 +23,19 @@ router.beforeEach((to, from, next) => {
     /^\/examples\/[^/]+$/.test(to.path);
   const authRequired = !isPublicRoute;
   const token = localStorage.getItem('token');
+  let role = '';
+  try {
+    const stored = JSON.parse(localStorage.getItem('user') || '{}');
+    role = stored?.user?.role || stored?.role || '';
+  } catch {
+    role = '';
+  }
 
   if (authRequired && !token) {
     return next('/auth/login');
+  }
+  if (to.meta?.requiresAdmin && role !== 'admin') {
+    return next('/roiworkspace');
   }
   next();
 });

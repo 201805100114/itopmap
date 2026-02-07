@@ -29,6 +29,7 @@ export interface menu {
   disabled?: boolean;
   type?: string;
   subCaption?: string;
+  adminOnly?: boolean;
 }
 
 const sidebarItem: menu[] = [
@@ -149,6 +150,20 @@ const sidebarItem: menu[] = [
         icon: CircleIcon,
         to: '/profile/NoticeTab'
       },
+    ]
+  },
+  {
+    title: 'Admin',
+    icon: MenuIcon,
+    to: '#',
+    adminOnly: true,
+    children: [
+      {
+        title: 'Order Management',
+        icon: CircleIcon,
+        to: '/admin/orders',
+        adminOnly: true
+      }
     ]
   },
   {
