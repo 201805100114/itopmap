@@ -2,7 +2,7 @@
 from flask_restful import Api
 
 from .account import Account
-from .article import ArticleAPI
+from .article import ArticleAPI, ArticlesList, ArticleView, ArticleRate
 from .login import Login, Logout, Me
 from .mapsources import MapSources
 from .orders import Orders
@@ -24,6 +24,7 @@ api.add_resource(Orders, '/api/orders')
 api.add_resource(Billing, '/api/billing')
 api.add_resource(Notifications, '/api/notifications')
 api.add_resource(ProductsList, '/api/products/list')
+api.add_resource(ArticlesList, '/api/articles/list')
 api.add_resource(UploadAvatar, '/api/upload-avatar')
 api.add_resource(Account, '/api/get-account')
 api.add_resource(ArticleAPI, '/api/get-article')
@@ -34,3 +35,5 @@ api.add_resource(UpdateAccount, '/api/update-account')
 
 
 
+api.add_resource(ArticleView, '/api/articles/<int:article_id>/view')
+api.add_resource(ArticleRate, '/api/articles/<int:article_id>/rate')

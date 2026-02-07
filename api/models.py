@@ -8,10 +8,56 @@ class Articles(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(255), nullable=False)
     markdown = db.Column(db.Text, nullable=False)
+    subtitle = db.Column(db.String(255), nullable=True)
+    author = db.Column(db.String(128), nullable=True)
+    author_img = db.Column(db.String(255), nullable=True)
+    description = db.Column(db.Text, nullable=True)
+    image = db.Column(db.String(255), nullable=True)
+    categories = db.Column(db.String(255), nullable=True)
+    keywords = db.Column(db.String(255), nullable=True)
+    created = db.Column(db.String(32), nullable=True)
+    visitors = db.Column(db.Integer, default=0)
+    rating_sum = db.Column(db.Float, default=0.0)
+    rating_count = db.Column(db.Integer, default=0)
 
-    def __init__(self, name, markdown):
+    def __init__(self, name, markdown, subtitle=None, author=None, author_img=None, description=None,
+                 image=None, categories=None, keywords=None, created=None, visitors=0, rating_sum=0.0, rating_count=0):
         self.name = name
         self.markdown = markdown
+        self.subtitle = subtitle
+        self.author = author
+        self.author_img = author_img
+        self.description = description
+        self.image = image
+        self.categories = categories
+        self.keywords = keywords
+        self.created = created
+        self.visitors = visitors
+        self.rating_sum = rating_sum
+        self.rating_count = rating_count
+
+    def get_rating(self):
+        if not self.rating_count:
+            return 0
+        return round(self.rating_sum / self.rating_count, 1)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'image': self.image or '',
+            'title': self.name,
+            'subtitle': self.subtitle or '',
+            'authorimg': self.author_img or '',
+            'author': self.author or '',
+            'description': self.description or '',
+            'rating': self.get_rating(),
+            'categories': self.categories or '',
+            'keywords': self.keywords or '',
+            'created': self.created or '',
+            'visitors': self.visitors or 0,
+            'markdownPath': self.markdown
+        }
+
 
 class User(db.Model):
     __tablename__ = 'users'

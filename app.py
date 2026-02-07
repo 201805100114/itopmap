@@ -49,7 +49,7 @@ def create_app():
     def missing_token_callback(error):
         return jsonify({'status': 'error', 'message': 'Missing token'}), 401
 
-    from api.models import User, Order
+    from api.models import User, Order, Articles
     with app.app_context():
         db.create_all()
         db.session.execute(text(
@@ -96,6 +96,96 @@ def create_app():
         db.session.execute(text("UPDATE users SET notify_email = 0 WHERE notify_email IS NULL"))
         db.session.execute(text("UPDATE users SET notify_product_update = 0 WHERE notify_product_update IS NULL"))
         db.session.execute(text("UPDATE users SET notify_user_survey = 0 WHERE notify_user_survey IS NULL"))
+
+        
+        db.session.execute(text(
+            "CREATE TABLE IF NOT EXISTS articles ("
+            "id INTEGER PRIMARY KEY, "
+            "name TEXT, "
+            "markdown TEXT, "
+            "subtitle TEXT, "
+            "author TEXT, "
+            "author_img TEXT, "
+            "description TEXT, "
+            "image TEXT, "
+            "categories TEXT, "
+            "keywords TEXT, "
+            "created TEXT, "
+            "visitors INTEGER, "
+            "rating_sum REAL, "
+            "rating_count INTEGER"
+            ")"
+        ))
+        article_cols = {row[1] for row in db.session.execute(text("PRAGMA table_info(articles)"))}
+        article_alter_map = {
+            'subtitle': 'TEXT',
+            'author': 'TEXT',
+            'author_img': 'TEXT',
+            'description': 'TEXT',
+            'image': 'TEXT',
+            'categories': 'TEXT',
+            'keywords': 'TEXT',
+            'created': 'TEXT',
+            'visitors': 'INTEGER',
+            'rating_sum': 'REAL',
+            'rating_count': 'INTEGER',
+        }
+        for name, col_type in article_alter_map.items():
+            if name not in article_cols:
+                db.session.execute(text(f"ALTER TABLE articles ADD COLUMN {name} {col_type}"))
+        db.session.execute(text("UPDATE articles SET visitors = 0 WHERE visitors IS NULL"))
+        db.session.execute(text("UPDATE articles SET rating_sum = 0 WHERE rating_sum IS NULL"))
+        db.session.execute(text("UPDATE articles SET rating_count = 0 WHERE rating_count IS NULL"))
+
+        if Articles.query.count() == 0:
+            defaults = [
+                {
+                    'title': "城市空地提取",
+                    'subtitle': "高精度城市空地提取与变化监测",
+                    'author': 'iTopMap',
+                    'author_img': '/assets/images/e-commerce/prod-7.jpg',
+                    'description': "为城市规划与管控提供准确的空地分布信息与统计分析。",
+                    'image': '/assets/images/e-commerce/building.jpg',
+                    'categories': "遥感信息产品",
+                    'keywords': "遥感,城市,空地,提取",
+                    'created': '2024/03/14',
+                    'visitors': 120,
+                    'rating': 4.6,
+                    'markdown': '/assets/productspecification/产品介绍-城市空地提取.zh.md',
+                },
+                {
+                    'title': "城市绿地提取",
+                    'subtitle': "全面识别城市绿地与公共生态空间",
+                    'author': 'iTopMap',
+                    'author_img': '/assets/images/e-commerce/prod-7.jpg',
+                    'description': "准确识别公园、绿化带等绿地分布，为生态评估提供支撑。",
+                    'image': '/assets/images/e-commerce/urbangreenspace.png',
+                    'categories': "遥感信息产品",
+                    'keywords': "遥感,绿地,提取",
+                    'created': '2024/05/12',
+                    'visitors': 240,
+                    'rating': 4.7,
+                    'markdown': '/assets/productspecification/产品介绍-城市绿地提取.zh.md',
+                },
+            ]
+            for item in defaults:
+                article = Articles(
+                    name=item['title'],
+                    markdown=item['markdown'],
+                    subtitle=item['subtitle'],
+                    author=item['author'],
+                    author_img=item['author_img'],
+                    description=item['description'],
+                    image=item['image'],
+                    categories=item['categories'],
+                    keywords=item['keywords'],
+                    created=item['created'],
+                    visitors=item['visitors'],
+                    rating_sum=item['rating'],
+                    rating_count=1,
+                )
+                db.session.add(article)
+            db.session.commit()
 
         db.session.execute(text(
             "CREATE TABLE IF NOT EXISTS orders ("
@@ -171,7 +261,7 @@ def create_app():
             else:
                 return send_from_directory(dist_dir, 'index.html')
         else:
-            return api_blueprint
+            return jsonify({'status': 'error', 'message': 'Not Found'}), 404
 
     @app.route('/uploads/<path:filename>')
     def uploaded_file(filename):
