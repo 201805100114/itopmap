@@ -11,7 +11,7 @@ from .admin import AdminOrders, AdminOrderDetail
 from .orders import Orders
 from .billing import Billing
 from .notifications import Notifications
-from .products import ProductsList
+from .products import ProductsList, ProductView
 from .upload import UploadAvatar
 from .changepassword import ChangePassword
 from .updateaccount import UpdateAccount
@@ -30,6 +30,7 @@ api.add_resource(AdminOrderDetail, '/api/admin/orders/<int:order_id>')
 api.add_resource(Billing, '/api/billing')
 api.add_resource(Notifications, '/api/notifications')
 api.add_resource(ProductsList, '/api/products/list')
+api.add_resource(ProductView, '/api/products/<int:product_id>/view')
 api.add_resource(AddressList, '/api/address/list')
 api.add_resource(ArticlesList, '/api/articles/list')
 api.add_resource(UploadAvatar, '/api/upload-avatar')
