@@ -48,9 +48,12 @@ const getVisibleProduct = (products, sortBy, search, gender, category) => {
       return product.categories.includes(category);
     });
   }
-  if (search) {
+  const searchTerm = (typeof search === 'string' ? search : search?.value || '').trim().toLowerCase();
+  if (searchTerm) {
     products = products.filter((product) => {
-      return product.name.toLowerCase().includes(search.value.toLowerCase());
+      const rawName = (product.name || '').toString().toLowerCase();
+      const translatedName = t(product.name || '').toString().toLowerCase();
+      return rawName.includes(searchTerm) || translatedName.includes(searchTerm);
     });
   }
 

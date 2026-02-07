@@ -163,5 +163,12 @@ export default defineComponent({
     top: 0;        // 确保贴顶
     bottom: 0;     // 确保贴底
     height:  calc(100vh - 110px) !important; // 强制高度
+    border-radius: var(--v-border-radius-root);
+    overflow: hidden;
+}
+
+.openlayermap :deep(.ol-viewport),
+.openlayermap :deep(.ol-viewport canvas) {
+    border-radius: inherit;
 }
 </style>

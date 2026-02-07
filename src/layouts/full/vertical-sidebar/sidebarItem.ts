@@ -163,6 +163,12 @@ const sidebarItem: menu[] = [
         icon: CircleIcon,
         to: '/admin/orders',
         adminOnly: true
+      },
+      {
+        title: 'Special Case Management',
+        icon: CircleIcon,
+        to: '/admin/special-cases',
+        adminOnly: true
       }
     ]
   },

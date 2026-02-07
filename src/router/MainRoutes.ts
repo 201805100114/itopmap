@@ -99,6 +99,12 @@ const MainRoutes = {
       path: '/admin/orders/:id',
       component: () => import('@/views/apps/admin/AdminOrderDetail.vue'),
       meta: { requiresAdmin: true }
+    },
+    {
+      name: 'Admin Special Cases',
+      path: '/admin/special-cases',
+      component: () => import('@/views/apps/admin/AdminSpecialCases.vue'),
+      meta: { requiresAdmin: true }
     }
   ]
 };
