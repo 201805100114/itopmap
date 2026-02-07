@@ -46,6 +46,22 @@ export const useEcomStore = defineStore({
         console.log(error);
       }
     },
+    async recordProductView(productId: number) {
+      try {
+        const res = await axios.post(`/products/${productId}/view`);
+        const updated = res.data?.data;
+        if (updated) {
+          const idx = this.products.findIndex((p: any) => p.id === productId);
+          if (idx !== -1) {
+            this.products[idx] = { ...this.products[idx], ...updated };
+          }
+        }
+        return updated;
+      } catch (error) {
+        console.warn('Failed to record product view:', error);
+        return null;
+      }
+    },
     // Fetch Customers from addresses
     async fetchAddress() {
       try {

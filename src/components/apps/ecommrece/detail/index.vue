@@ -26,12 +26,17 @@ const yearRange = computed(() => {
   return years.reverse();
 })
 
-onMounted(() => {
-  store.fetchProducts();
+onMounted(async () => {
+  await store.fetchProducts();
+  const productId = Number(route.params.id);
+  if (!Number.isNaN(productId)) {
+    await store.recordProductView(productId);
+  }
 });
 
 const getProduct = computed(() => {
-  return store.products[route.params.id - 1];
+  const productId = Number(route.params.id);
+  return store.products.find((p) => p.id === productId);
 });
 
 const handleAddToCart = () => {
