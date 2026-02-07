@@ -1,0 +1,199 @@
+﻿<script setup>
+import { ref, onMounted } from 'vue';
+import axios from '@/utils/axios';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
+const products = ref([]);
+const loading = ref(false);
+const error = ref('');
+
+const dialog = ref(false);
+const isEdit = ref(false);
+const form = ref({
+  id: 0,
+  name: '',
+  description: '',
+  salePrice: null,
+  offerPrice: null,
+  rating: null,
+  popularity: null,
+  image: '',
+  state: '',
+  categories: ''
+});
+
+const snackbar = ref(false);
+const snackbarText = ref('');
+
+const loadProducts = async () => {
+  loading.value = true;
+  error.value = '';
+  try {
+    const res = await axios.get('/admin/products');
+    const data = res && res.data ? (res.data.data || res.data) : [];
+    products.value = data || [];
+  } catch (err) {
+    error.value = (err && err.message) || 'Failed to load products';
+  } finally {
+    loading.value = false;
+  }
+};
+
+const displayValue = (val) => {
+  if (val === null || val === undefined || val === '') return '-';
+  return val;
+};
+
+const toNumber = (val) => {
+  if (val === null || val === undefined || val === '') return null;
+  const num = Number(val);
+  return Number.isNaN(num) ? null : num;
+};
+
+const openCreate = () => {
+  isEdit.value = false;
+  form.value = {
+    id: 0,
+    name: '',
+    description: '',
+    salePrice: null,
+    offerPrice: null,
+    rating: null,
+    popularity: null,
+    image: '',
+    state: '',
+    categories: ''
+  };
+  dialog.value = true;
+};
+
+const openEdit = (item) => {
+  isEdit.value = true;
+  form.value = { ...item };
+  dialog.value = true;
+};
+
+const submit = async () => {
+  if (!form.value.name || !form.value.name.trim()) {
+    snackbarText.value = t('Product Name Required');
+    snackbar.value = true;
+    return;
+  }
+  const payload = {
+    name: form.value.name.trim(),
+    description: form.value.description || '',
+    salePrice: toNumber(form.value.salePrice),
+    offerPrice: toNumber(form.value.offerPrice),
+    rating: toNumber(form.value.rating),
+    popularity: toNumber(form.value.popularity),
+    image: form.value.image || '',
+    state: form.value.state || '',
+    categories: form.value.categories || ''
+  };
+  try {
+    if (isEdit.value) {
+      await axios.put(`/admin/products/${form.value.id}`, payload);
+    } else {
+      await axios.post('/admin/products', payload);
+    }
+    dialog.value = false;
+    snackbarText.value = t('Save Success');
+    snackbar.value = true;
+    await loadProducts();
+  } catch (err) {
+    const responseMessage =
+      err && err.response && err.response.data && err.response.data.message
+        ? err.response.data.message
+        : '';
+    snackbarText.value = responseMessage || (err && err.message) || t('Save Failed');
+    snackbar.value = true;
+  }
+};
+
+onMounted(loadProducts);
+</script>
+
+<template>
+  <v-card variant="outlined" class="pa-4">
+    <div class="d-flex align-center justify-space-between mb-4">
+      <h3 class="text-h4">{{ $t('Product Management') }}</h3>
+      <v-btn color="primary" @click="openCreate">{{ $t('Add Product') }}</v-btn>
+    </div>
+    <v-alert v-if="error" type="error" variant="tonal" class="mb-3">{{ error }}</v-alert>
+    <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-3" />
+    <v-table v-if="!loading">
+      <thead>
+        <tr>
+          <th>{{ $t('Product Name') }}</th>
+          <th>{{ $t('Offer Price') }}</th>
+          <th>{{ $t('Sale Price') }}</th>
+          <th>{{ $t('Rating') }}</th>
+          <th>{{ $t('Popularity') }}</th>
+          <th>{{ $t('Actions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="item in products" :key="item.id">
+          <td class="text-truncate" style="max-width: 220px">{{ item.name }}</td>
+          <td>{{ displayValue(item.offerPrice) }}</td>
+          <td>{{ displayValue(item.salePrice) }}</td>
+          <td>{{ displayValue(item.rating) }}</td>
+          <td>{{ displayValue(item.popularity) }}</td>
+          <td>
+            <v-btn size="small" variant="outlined" color="primary" @click="openEdit(item)">
+              {{ $t('Edit') }}
+            </v-btn>
+          </td>
+        </tr>
+      </tbody>
+    </v-table>
+  </v-card>
+
+  <v-dialog v-model="dialog" max-width="720">
+    <v-card>
+      <v-card-title class="text-h5">
+        {{ isEdit ? $t('Edit Product') : $t('Add Product') }}
+      </v-card-title>
+      <v-card-text>
+        <v-row>
+          <v-col cols="12" md="6">
+            <v-text-field v-model="form.name" :label="$t('Product Name')" variant="outlined" />
+          </v-col>
+          <v-col cols="12" md="6">
+            <v-text-field v-model="form.state" :label="$t('State')" variant="outlined" />
+          </v-col>
+          <v-col cols="12">
+            <v-text-field v-model="form.description" :label="$t('Product Description')" variant="outlined" />
+          </v-col>
+          <v-col cols="12" md="6">
+            <v-text-field v-model="form.offerPrice" :label="$t('Offer Price')" variant="outlined" />
+          </v-col>
+          <v-col cols="12" md="6">
+            <v-text-field v-model="form.salePrice" :label="$t('Sale Price')" variant="outlined" />
+          </v-col>
+          <v-col cols="12" md="6">
+            <v-text-field v-model="form.rating" :label="$t('Rating')" variant="outlined" />
+          </v-col>
+          <v-col cols="12" md="6">
+            <v-text-field v-model="form.popularity" :label="$t('Popularity')" variant="outlined" />
+          </v-col>
+          <v-col cols="12">
+            <v-text-field v-model="form.image" :label="$t('Image URL')" variant="outlined" />
+          </v-col>
+          <v-col cols="12">
+            <v-text-field v-model="form.categories" :label="$t('Categories')" variant="outlined" />
+          </v-col>
+        </v-row>
+      </v-card-text>
+      <v-card-actions class="justify-end">
+        <v-btn variant="text" @click="dialog = false">{{ $t('Cancel') }}</v-btn>
+        <v-btn color="primary" @click="submit">{{ $t('Save') }}</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <v-snackbar v-model="snackbar" variant="flat" location="top center" timeout="2000" color="primary" rounded="md">
+    {{ snackbarText }}
+  </v-snackbar>
+</template>

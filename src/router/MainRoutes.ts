@@ -105,6 +105,18 @@ const MainRoutes = {
       path: '/admin/special-cases',
       component: () => import('@/views/apps/admin/AdminSpecialCases.vue'),
       meta: { requiresAdmin: true }
+    },
+    {
+      name: 'Admin Products',
+      path: '/admin/products',
+      component: () => import('@/views/apps/admin/AdminProducts.vue'),
+      meta: { requiresAdmin: true }
+    },
+    {
+      name: 'Admin Articles',
+      path: '/admin/articles',
+      component: () => import('@/views/apps/admin/AdminArticles.vue'),
+      meta: { requiresAdmin: true }
     }
   ]
 };
