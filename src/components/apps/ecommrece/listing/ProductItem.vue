@@ -8,6 +8,7 @@ const props = defineProps({
   image: String,
   desc: String,
   rating: Number,
+  popularity: Number,
   salePrice: Number,
   offerPrice: Number,
   goto: Number || String || Object || Array
@@ -49,6 +50,7 @@ const handleAddToCart = () => {
           <div class="text-medium-emphasis align-center d-flex mb-3 gap-2">
             <v-rating color="warning" half-increments size="small" v-model="rate" density="compact"> </v-rating>
             <small>({{ rating }}+)</small>
+            <span class="ms-auto text-caption">{{ $t('Views') }} {{ popularity ?? 0 }}</span>
           </div>
           <!-- 价格 -->
           <div class="d-flex align-center gap-2">

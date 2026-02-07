@@ -16,7 +16,6 @@ import Vue3EasyDataTable from 'vue3-easy-data-table';
 import { createI18n } from 'vue-i18n';
 import messages from '@/utils/locales/messages';
 import TawkMessengerVue from '@tawk.to/tawk-messenger-vue-3';
-import './_mockApis';
 import { initGlobalMapHub } from '@/utils/mapHub';
 import "vue3-openlayers/vue3-openlayers.css";
 import OpenLayersMap, {
@@ -56,8 +55,11 @@ app.use(TawkMessenger, {
   widgetId: '1gqjprga3'
 });
 
-// 启用模拟后端
-fakeBackend();
+// Enable mock only when explicitly requested.
+if (import.meta.env.VITE_ENABLE_MOCK === 'true') {
+  import('./_mockApis');
+  fakeBackend();
+}
 
 app.use(router);
 app.use(VMdPreview);

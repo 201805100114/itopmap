@@ -17,11 +17,41 @@ export const useEartStore = defineStore({
   actions: {
     async fetchArticles() {
       try {
-        const data = await axios.get('/api/articles/list');
+        const data = await axios.get('/articles/list');
         this.articles = data.data;
       } catch (error) {
         alert(error);
         console.log(error);
+      }
+    },
+    async incrementArticleView(articleId: number) {
+      try {
+        const res = await axios.post(`/articles/${articleId}/view`);
+        const payload = res.data?.data ?? res.data;
+        if (!payload?.id) {
+          return;
+        }
+        const idx = this.articles.findIndex((article) => article.id === payload.id);
+        if (idx !== -1) {
+          this.articles[idx] = { ...this.articles[idx], ...payload };
+        }
+      } catch (error) {
+        console.error('Error incrementing article view:', error);
+      }
+    },
+    async rateArticle(articleId: number, rating: number) {
+      try {
+        const res = await axios.post(`/articles/${articleId}/rate`, { rating });
+        const payload = res.data?.data ?? res.data;
+        if (!payload?.id) {
+          return;
+        }
+        const idx = this.articles.findIndex((article) => article.id === payload.id);
+        if (idx !== -1) {
+          this.articles[idx] = { ...this.articles[idx], ...payload };
+        }
+      } catch (error) {
+        console.error('Error rating article:', error);
       }
     },
 
@@ -36,7 +66,8 @@ export const useEartStore = defineStore({
 
     async loadMarkdownContent(markdownPath:string) {
       try {
-        const response = await axios.get(`${markdownPath}`);
+        const isMarkdown = markdownPath.toLowerCase().endsWith('.md');
+        const response = await axios.get(`${markdownPath}`, isMarkdown ? { baseURL: '' } : undefined);
         // 更新 selectedProductDetails，v-md-editor 会自动渲染 Markdown 内容
         this.selectedArticleDetails = response.data;
       } catch (error) {

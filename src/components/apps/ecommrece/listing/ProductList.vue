@@ -27,7 +27,7 @@ const sDrawer = ref(false);
 const getVisibleProduct = (products, sortBy, search, gender, category) => {
   // SORT BY
   if (sortBy === '最受欢迎') {
-    products = orderBy(products, ['rating'], ['desc']);
+    products = orderBy(products, ['popularity'], ['desc']);
   }
   if (sortBy === '价格：高到低') {
     products = orderBy(products, ['salePrice'], ['desc']);
@@ -106,6 +106,7 @@ function AddCart(p) {
             :salePrice="product.salePrice"
             :offerPrice="product.offerPrice"
             :rating="product.rating"
+            :popularity="product.popularity"
             :goto="product.id"
             @handlecart="AddCart(product)"
           />

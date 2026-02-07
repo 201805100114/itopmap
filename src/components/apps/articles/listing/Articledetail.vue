@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, computed } from 'vue';
+import { onMounted, computed, watch } from 'vue';
 import { useEartStore } from '@/stores/apps/eArticles';
 import { useRoute, useRouter } from 'vue-router';
 import Articledec from './Articledec.vue';
@@ -7,9 +7,22 @@ import Articledec from './Articledec.vue';
 const store = useEartStore();
 const route = useRoute();
 
-onMounted(() => {
-  store.fetchArticles();
+const updateView = async (id) => {
+  if (!id) return;
+  await store.incrementArticleView(Number(id));
+};
+
+onMounted(async () => {
+  await store.fetchArticles();
+  await updateView(route.params.id);
 });
+
+watch(
+  () => route.params.id,
+  async (id) => {
+    await updateView(id);
+  }
+);
 
 const getArticle = computed(() => {
   return store.articles[route.params.id - 1]

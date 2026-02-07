@@ -49,7 +49,7 @@ export const useEcomStore = defineStore({
     // Fetch Customers from addresses
     async fetchAddress() {
       try {
-        const data = await axios.get('/api/address/list');
+        const data = await axios.get('/address/list');
         this.addresses = data.data;
       } catch (error) {
         alert(error);
