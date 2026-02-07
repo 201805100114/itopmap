@@ -223,6 +223,8 @@
   "Address": "Adresse",
   "Personal/Company": "Particulier/Entreprise",
   "Invoice Tax ID Hint": "Le numéro fiscal est requis pour les factures d’entreprise",
+  "Offline Payment": "Paiement hors ligne",
+  "Offline Payment Hint": "Le paiement se fait hors ligne. Veuillez nous contacter après la soumission de la commande.",
   "Thank you for order": "Merci pour votre commande !",
   "Order processing notice": "Nous vous enverrons une notification de traitement avant la livraison.",
   "Your order id": "Votre numéro de commande",

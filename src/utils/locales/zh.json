@@ -228,6 +228,8 @@
   "Address": "地址",
   "Personal/Company": "个人/企业",
   "Invoice Tax ID Hint": "开企业抬头发票需填写纳税人识别号",
+  "Offline Payment": "线下支付",
+  "Offline Payment Hint": "支付通过线下完成，提交订单后请与我们联系。",
   "Thank you for order": "感谢您的订单！",
   "Order processing notice": "我们会在发货前发送处理通知。",
   "Your order id": "您的订单编号",

@@ -13,7 +13,7 @@ import { currentDrawingRoiArea } from '@/stores/form';
 
 const { t } = useI18n();
 
-const payment = ref('paypal');
+const payment = ref('offline');
 const thankyou = ref(false);
 const submitting = ref(false);
 const submitError = ref('');
@@ -108,61 +108,14 @@ const handleSubmitOrder = async () => {
     <v-col cols="6">
       <!-- 支付方式 -->
       <h4 class="text-h5 mb-4" style="margin-bottom: 28px !important;">{{ $t('Payment Method') }}</h4>
-      <v-radio-group v-model="payment">
-        <v-row>
-          <!-- 微信支付 -->
-          <v-col cols="12" sm="6">
-            <div class="py-5 px-4 border rounded-md mb-6">
-              <v-radio value="paypal" color="primary" class="label-op-1">
-                <template v-slot:label>
-                  <div class="d-flex align-center w-100">
-                    <div>
-                      <h4 class="text-h5 mb-1">{{ $t('WeChat Pay') }}</h4>
-                    </div>
-                    <div class="ml-auto">
-                      <img src="@/assets/images/icons/icon-wechatpay.png" height="30" alt="img" />
-                    </div>
-                  </div>
-                </template>
-              </v-radio>
-            </div>
-          </v-col>
-          <!-- 支付宝支付 -->
-          <v-col cols="12" sm="6">
-            <div class="py-5 px-4 border rounded-md mb-6">
-              <v-radio value="credit" color="primary" class="label-op-1">
-                <template v-slot:label>
-                  <div class="d-flex align-center w-100">
-                    <div>
-                      <h4 class="text-h5 mb-1">{{ $t('Alipay payment') }}</h4>
-                    </div>
-                    <div class="ml-auto">
-                      <img src="@/assets/images/icons/icon-alipay.png" height="30" alt="img" />
-                    </div>
-                  </div>
-                </template>
-              </v-radio>
-            </div>
-           </v-col>
-           <!-- 信用卡支付
-          <v-col cols="12" sm="4">
-            <div class="py-5 px-4 border rounded-md mb-6">
-              <v-radio value="cash" color="primary" class="label-op-1">
-                <template v-slot:label>
-                  <div class="d-flex align-center w-100">
-                    <div>
-                      <h4 class="text-h5 mb-1">{{ $t('信用卡支付') }}</h4>
-                    </div>
-                    <div class="ml-auto">
-                      <img src="@/assets/images/icons/icon-cod.png" height="30"  alt="img" />
-                    </div>
-                  </div>
-                </template>
-              </v-radio>
-            </div>
-          </v-col> -->
-        </v-row>
-      </v-radio-group>
+      <div class="py-5 px-4 border rounded-md mb-6">
+        <div class="d-flex align-center w-100">
+          <div>
+            <h4 class="text-h5 mb-1">{{ $t('Offline Payment') }}</h4>
+            <p class="text-body-2 text-medium-emphasis mb-0">{{ $t('Offline Payment Hint') }}</p>
+          </div>
+        </div>
+      </div>
       <!-- 支付按钮 -->
       <v-row>  
       <v-col cols="12">

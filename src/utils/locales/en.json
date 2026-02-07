@@ -226,6 +226,8 @@
   "Address": "Address",
   "Personal/Company": "Personal/Company",
   "Invoice Tax ID Hint": "Tax ID is required for company invoices",
+  "Offline Payment": "Offline Payment",
+  "Offline Payment Hint": "Payment is completed offline. Please contact us after submitting the order.",
   "Thank you for order": "Thank you for order!",
   "Order processing notice": "We will send a process notification before it is delivered.",
   "Your order id": "Your order id",
