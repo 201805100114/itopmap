@@ -7,7 +7,7 @@ from .article import ArticleAPI, ArticlesList, ArticleView, ArticleRate
 from .login import Login, Logout, Me
 from .mapsources import MapSources
 from .geoserver import GeoserverConfigAPI
-from .admin import AdminOrders, AdminOrderDetail
+from .admin import AdminOrders, AdminOrderDetail, AdminProducts, AdminProductDetail, AdminArticles, AdminArticleDetail
 from .orders import Orders
 from .billing import Billing
 from .notifications import Notifications
@@ -27,6 +27,10 @@ api.add_resource(GeoserverConfigAPI, '/api/geoserver-config')
 api.add_resource(Orders, '/api/orders')
 api.add_resource(AdminOrders, '/api/admin/orders')
 api.add_resource(AdminOrderDetail, '/api/admin/orders/<int:order_id>')
+api.add_resource(AdminProducts, '/api/admin/products')
+api.add_resource(AdminProductDetail, '/api/admin/products/<int:product_id>')
+api.add_resource(AdminArticles, '/api/admin/articles')
+api.add_resource(AdminArticleDetail, '/api/admin/articles/<int:article_id>')
 api.add_resource(Billing, '/api/billing')
 api.add_resource(Notifications, '/api/notifications')
 api.add_resource(ProductsList, '/api/products/list')
