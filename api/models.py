@@ -58,6 +58,91 @@ class Articles(db.Model):
             'markdownPath': self.markdown
         }
 
+class Product(db.Model):
+    __tablename__ = 'products'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(255), nullable=False)
+    image = db.Column(db.String(255), nullable=True)
+    state = db.Column(db.String(64), nullable=True)
+    description = db.Column(db.Text, nullable=True)
+    rating = db.Column(db.Float, nullable=True)
+    markdown_path = db.Column(db.String(255), nullable=True)
+    discount = db.Column(db.Integer, nullable=True)
+    sale_price = db.Column(db.Float, nullable=True)
+    offer_price = db.Column(db.Float, nullable=True)
+    gender = db.Column(db.String(32), nullable=True)
+    categories = db.Column(db.String(255), nullable=True)
+    colors_json = db.Column(db.Text, nullable=True)
+    popularity = db.Column(db.Integer, nullable=True)
+    date_value = db.Column(db.Integer, nullable=True)
+    created = db.Column(db.String(32), nullable=True)
+    is_stock = db.Column(db.Integer, nullable=True)
+    qty = db.Column(db.Integer, nullable=True)
+    inventory = db.Column(db.String(64), nullable=True)
+
+    def to_dict(self):
+        colors = []
+        if self.colors_json:
+            try:
+                colors = json.loads(self.colors_json)
+            except Exception:
+                colors = self.colors_json
+        return {
+            'id': self.id,
+            'image': self.image or '',
+            'name': self.name,
+            'state': self.state or '',
+            'description': self.description or '',
+            'rating': self.rating,
+            'markdownPath': self.markdown_path or '',
+            'discount': self.discount,
+            'salePrice': self.sale_price,
+            'offerPrice': self.offer_price,
+            'gender': self.gender or '',
+            'categories': self.categories or '',
+            'colors': colors,
+            'popularity': self.popularity,
+            'date': self.date_value,
+            'created': self.created or '',
+            'isStock': bool(self.is_stock) if self.is_stock is not None else None,
+            'qty': self.qty,
+            'inventory': self.inventory or ''
+        }
+
+class MapSource(db.Model):
+    __tablename__ = 'map_sources'
+    id = db.Column(db.Integer, primary_key=True)
+    source_key = db.Column(db.String(128), unique=True, nullable=False)
+    left_layer = db.Column(db.String(255), nullable=True)
+    right_layer = db.Column(db.String(255), nullable=True)
+    extent_json = db.Column(db.Text, nullable=True)
+
+    def to_dict(self):
+        extent = []
+        if self.extent_json:
+            try:
+                extent = json.loads(self.extent_json)
+            except Exception:
+                extent = self.extent_json
+        return {
+            'leftLayerSourceName': self.left_layer or '',
+            'rightLayerSourceName': self.right_layer or '',
+            'displayExtent': extent,
+        }
+
+
+class GeoserverConfig(db.Model):
+    __tablename__ = 'geoserver_configs'
+    id = db.Column(db.Integer, primary_key=True)
+    base_url = db.Column(db.String(255), nullable=False)
+    workspace = db.Column(db.String(128), nullable=True)
+
+    def to_dict(self):
+        return {
+            'baseUrl': self.base_url,
+            'workspace': self.workspace or ''
+        }
+
 
 class User(db.Model):
     __tablename__ = 'users'
@@ -70,6 +155,7 @@ class User(db.Model):
     affiliation = db.Column(db.String(255), nullable=True)
     location = db.Column(db.String(128), nullable=True)
     phone = db.Column(db.String(64), nullable=True)
+    role = db.Column(db.String(32), nullable=True)
     tax_id = db.Column(db.String(128), nullable=True)
     company_address = db.Column(db.String(255), nullable=True)
     invoice_phone = db.Column(db.String(64), nullable=True)
@@ -95,12 +181,45 @@ class User(db.Model):
             'affiliation': self.affiliation or '',
             'location': self.location or '',
             'phone': self.phone or '',
+            'role': self.role or 'user',
             'taxId': self.tax_id or '',
             'companyAddress': self.company_address or '',
             'invoicePhone': self.invoice_phone or '',
             'bankName': self.bank_name or '',
             'bankAccount': self.bank_account or ''
         }
+class Address(db.Model):
+    __tablename__ = 'addresses'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, nullable=True)
+    name = db.Column(db.String(128), nullable=True)
+    destination = db.Column(db.String(64), nullable=True)
+    is_default = db.Column(db.Integer, default=0)
+    building = db.Column(db.String(128), nullable=True)
+    street = db.Column(db.String(128), nullable=True)
+    city = db.Column(db.String(128), nullable=True)
+    state = db.Column(db.String(128), nullable=True)
+    country = db.Column(db.String(128), nullable=True)
+    post = db.Column(db.String(32), nullable=True)
+    phone = db.Column(db.String(64), nullable=True)
+    role = db.Column(db.String(32), nullable=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name or '',
+            'destination': self.destination or '',
+            'isDefault': bool(self.is_default),
+            'building': self.building or '',
+            'street': self.street or '',
+            'city': self.city or '',
+            'state': self.state or '',
+            'country': self.country or '',
+            'post': self.post or '',
+            'phone': self.phone or '',
+            'role': self.role or 'user',
+        }
+
 
 class Order(db.Model):
     __tablename__ = 'orders'

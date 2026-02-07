@@ -2,9 +2,12 @@
 from flask_restful import Api
 
 from .account import Account
+from .address import AddressList
 from .article import ArticleAPI, ArticlesList, ArticleView, ArticleRate
 from .login import Login, Logout, Me
 from .mapsources import MapSources
+from .geoserver import GeoserverConfigAPI
+from .admin import AdminOrders, AdminOrderDetail
 from .orders import Orders
 from .billing import Billing
 from .notifications import Notifications
@@ -20,10 +23,14 @@ api.add_resource(Login, '/api/login')
 api.add_resource(Logout, '/api/logout')
 api.add_resource(Me, '/api/me')
 api.add_resource(MapSources, '/api/map-sources')
+api.add_resource(GeoserverConfigAPI, '/api/geoserver-config')
 api.add_resource(Orders, '/api/orders')
+api.add_resource(AdminOrders, '/api/admin/orders')
+api.add_resource(AdminOrderDetail, '/api/admin/orders/<int:order_id>')
 api.add_resource(Billing, '/api/billing')
 api.add_resource(Notifications, '/api/notifications')
 api.add_resource(ProductsList, '/api/products/list')
+api.add_resource(AddressList, '/api/address/list')
 api.add_resource(ArticlesList, '/api/articles/list')
 api.add_resource(UploadAvatar, '/api/upload-avatar')
 api.add_resource(Account, '/api/get-account')

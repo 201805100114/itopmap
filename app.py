@@ -20,6 +20,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
 from config import Config
 import os
+import json
 
 # 绉诲姩 SQLAlchemy 鍜?JWTManager 鍒板叏灞€鑼冨洿锛屽苟绉婚櫎鍒濆鍖?
 db = SQLAlchemy()
@@ -49,7 +50,7 @@ def create_app():
     def missing_token_callback(error):
         return jsonify({'status': 'error', 'message': 'Missing token'}), 401
 
-    from api.models import User, Order, Articles
+    from api.models import User, Order, Articles, Product, Address, MapSource, GeoserverConfig
     with app.app_context():
         db.create_all()
         db.session.execute(text(
@@ -63,6 +64,7 @@ def create_app():
             "affiliation TEXT, "
             "location TEXT, "
             "phone TEXT, "
+            "role TEXT, "
             "notify_email INTEGER, "
             "notify_product_update INTEGER, "
             "notify_user_survey INTEGER, "
@@ -79,6 +81,7 @@ def create_app():
             'affiliation': 'TEXT',
             'location': 'TEXT',
             'phone': 'TEXT',
+            'role': 'TEXT',
             'display_name': 'TEXT',
             'email': 'TEXT',
             'notify_email': 'INTEGER',
@@ -96,6 +99,7 @@ def create_app():
         db.session.execute(text("UPDATE users SET notify_email = 0 WHERE notify_email IS NULL"))
         db.session.execute(text("UPDATE users SET notify_product_update = 0 WHERE notify_product_update IS NULL"))
         db.session.execute(text("UPDATE users SET notify_user_survey = 0 WHERE notify_user_survey IS NULL"))
+        db.session.execute(text("UPDATE users SET role = 'user' WHERE role IS NULL OR role = ''"))
 
         
         db.session.execute(text(
@@ -187,6 +191,230 @@ def create_app():
                 db.session.add(article)
             db.session.commit()
 
+        
+        db.session.execute(text(
+            "CREATE TABLE IF NOT EXISTS products ("
+            "id INTEGER PRIMARY KEY, "
+            "name TEXT, "
+            "image TEXT, "
+            "state TEXT, "
+            "description TEXT, "
+            "rating REAL, "
+            "markdown_path TEXT, "
+            "discount INTEGER, "
+            "sale_price REAL, "
+            "offer_price REAL, "
+            "gender TEXT, "
+            "categories TEXT, "
+            "colors_json TEXT, "
+            "popularity INTEGER, "
+            "date_value INTEGER, "
+            "created TEXT, "
+            "is_stock INTEGER, "
+            "qty INTEGER, "
+            "inventory TEXT"
+            " )"
+        ))
+        product_cols = {row[1] for row in db.session.execute(text("PRAGMA table_info(products)"))}
+        product_alter_map = {
+            'image': 'TEXT',
+            'state': 'TEXT',
+            'description': 'TEXT',
+            'rating': 'REAL',
+            'markdown_path': 'TEXT',
+            'discount': 'INTEGER',
+            'sale_price': 'REAL',
+            'offer_price': 'REAL',
+            'gender': 'TEXT',
+            'categories': 'TEXT',
+            'colors_json': 'TEXT',
+            'popularity': 'INTEGER',
+            'date_value': 'INTEGER',
+            'created': 'TEXT',
+            'is_stock': 'INTEGER',
+            'qty': 'INTEGER',
+            'inventory': 'TEXT',
+        }
+        for name, col_type in product_alter_map.items():
+            if name not in product_cols:
+                db.session.execute(text(f"ALTER TABLE products ADD COLUMN {name} {col_type}"))
+
+        if Product.query.count() == 0:
+            defaults = json.loads('''[{"id": 1, "image": "/assets/images/e-commerce/customproduct.png", "name": "RemoteSensingInformationProduct Customization", "state": "New", "description": "StoreDetails-Customized", "rating": 4.8, "markdownPath": "/assets/productspecification/\u4ea7\u54c1\u4ecb\u7ecd-\u9065\u611f\u4fe1\u606f\u4ea7\u54c1-\u5b9a\u5236", "discount": 40, "salePrice": 350, "offerPrice": 310, "gender": "male", "categories": "Remote Sensing Information Products", "colors": ["error", "warning", "primary", "secondary"], "popularity": 992, "date": 1706500000, "created": "2026-01-30T08:00:00Z", "isStock": true, "qty": 1, "inventory": "957+"}, {"id": 2, "image": "/assets/images/e-commerce/urbanwater.png", "name": "UrbanWater extraction", "state": "New", "description": "StoreDetails-UrbanWater", "rating": 4.4, "markdownPath": "/assets/productspecification/\u4ea7\u54c1\u4ecb\u7ecd-\u57ce\u5e02\u6c34\u4f53\u63d0\u53d6", "discount": 10, "salePrice": 89, "offerPrice": 81, "gender": "kids", "categories": "Water", "colors": ["primary200", "success", "secondary200", "warning"], "popularity": 821, "date": 1706400000, "created": "2026-01-28T06:30:00Z", "isStock": false, "qty": 1, "inventory": "957+"}, {"id": 3, "image": "/assets/images/e-commerce/urbangreenspace.png", "name": "UrbanGreenLand extraction", "state": "Available for Purchase", "description": "StoreDetails-UrbanGreenLand", "rating": 4.6, "markdownPath": "/assets/productspecification/\u4ea7\u54c1\u4ecb\u7ecd-\u57ce\u5e02\u7eff\u5730\u63d0\u53d6", "discount": 40, "salePrice": 90, "offerPrice": 50, "gender": "male", "categories": "GreenLand", "colors": ["primary200", "primary"], "popularity": 910, "date": 1706200000, "created": "2026-01-26T09:20:00Z", "isStock": true, "qty": 1, "inventory": "957+"}, {"id": 4, "image": "/assets/images/e-commerce/building.jpg", "name": "UrbanBuilding extraction", "state": "Available for Purchase", "description": "StoreDetails-UrbanBuilding", "rating": 4.2, "markdownPath": "/assets/productspecification/\u4ea7\u54c1\u4ecb\u7ecd-\u57ce\u5e02\u5efa\u7b51\u63d0\u53d6", "discount": 7, "salePrice": 36, "offerPrice": 29, "gender": "kids", "categories": "Building", "colors": ["error", "warning", "warning"], "popularity": 768, "date": 1706100000, "created": "2026-01-25T11:10:00Z", "isStock": false, "qty": 1, "inventory": "957+"}, {"id": 5, "image": "/assets/images/e-commerce/road.png", "name": "UrbanRoad extraction", "state": "Available for Purchase", "description": "StoreDetails-UrbanRoad", "rating": 4.9, "markdownPath": "/assets/productspecification/\u4ea7\u54c1\u4ecb\u7ecd-\u57ce\u5e02\u9053\u8def\u63d0\u53d6", "discount": 55, "salePrice": 350, "offerPrice": 295, "gender": "male", "categories": "Road", "colors": ["error", "warning", "primary", "secondary"], "popularity": 1023, "date": 1706000000, "created": "2026-01-24T08:40:00Z", "isStock": true, "qty": 1, "inventory": "957+"}, {"id": 6, "image": "/assets/images/e-commerce/urbanvacantland.png", "name": "UrbanSpace extraction", "state": "Available for Purchase", "description": "StoreDetails-UrbanSpace", "rating": 4.1, "markdownPath": "/assets/productspecification/\u4ea7\u54c1\u4ecb\u7ecd-\u57ce\u5e02\u7a7a\u5730\u63d0\u53d6", "discount": 13, "salePrice": 99, "offerPrice": 86, "gender": "female", "categories": "Space", "colors": ["primary", "warning"], "popularity": 733, "date": 1705900000, "created": "2026-01-23T10:25:00Z", "isStock": true, "qty": 1, "inventory": "957+"}, {"id": 7, "image": "/assets/images/e-commerce/agriculturalplots.png", "name": "AgriculturalPlot extraction", "state": "Available for Purchase", "description": "StoreDetails-AgriculturalPlot", "rating": 4.0, "markdownPath": "/assets/productspecification/\u4ea7\u54c1\u4ecb\u7ecd-\u519c\u4e1a\u5730\u5757\u63d0\u53d6", "discount": 13, "salePrice": 85, "offerPrice": 72, "gender": "male", "categories": "AgriculturalPlot", "colors": ["error", "secondary", "primary", "warning"], "popularity": 650, "date": 1705800000, "created": "2026-01-22T12:15:00Z", "isStock": false, "qty": 1, "inventory": "957+"}, {"id": 8, "image": "/assets/images/e-commerce/tobaccoplants.png", "name": "TobaccoPlant extraction", "state": "Available for Purchase", "description": "StoreDetails-TobaccoPlant", "rating": 4.3, "markdownPath": "/assets/productspecification/\u4ea7\u54c1\u4ecb\u7ecd-\u70df\u82d7\u690d\u682a\u63d0\u53d6", "discount": 9, "salePrice": 100, "offerPrice": 91, "gender": "female", "categories": "Tobacco", "colors": ["darkMain", "primary", "successDark"], "popularity": 701, "date": 1705700000, "created": "2026-01-21T09:00:00Z", "isStock": true, "qty": 1, "inventory": "999+"}]''')
+            for item in defaults:
+                product = Product(
+                    id=item.get('id'),
+                    name=item.get('name'),
+                    image=item.get('image'),
+                    state=item.get('state'),
+                    description=item.get('description'),
+                    rating=item.get('rating'),
+                    markdown_path=item.get('markdownPath'),
+                    discount=item.get('discount'),
+                    sale_price=item.get('salePrice'),
+                    offer_price=item.get('offerPrice'),
+                    gender=item.get('gender'),
+                    categories=item.get('categories'),
+                    colors_json=json.dumps(item.get('colors') or [], ensure_ascii=False),
+                    popularity=item.get('popularity'),
+                    date_value=item.get('date'),
+                    created=item.get('created'),
+                    is_stock=1 if item.get('isStock') else 0,
+                    qty=item.get('qty'),
+                    inventory=item.get('inventory'),
+                )
+                db.session.add(product)
+            db.session.commit()
+
+        
+        db.session.execute(text(
+            "CREATE TABLE IF NOT EXISTS addresses ("
+            "id INTEGER PRIMARY KEY, "
+            "user_id INTEGER, "
+            "name TEXT, "
+            "destination TEXT, "
+            "is_default INTEGER, "
+            "building TEXT, "
+            "street TEXT, "
+            "city TEXT, "
+            "state TEXT, "
+            "country TEXT, "
+            "post TEXT, "
+            "phone TEXT"
+            ")"
+        ))
+        address_cols = {row[1] for row in db.session.execute(text("PRAGMA table_info(addresses)"))}
+        address_alter_map = {
+            'user_id': 'INTEGER',
+            'name': 'TEXT',
+            'destination': 'TEXT',
+            'is_default': 'INTEGER',
+            'building': 'TEXT',
+            'street': 'TEXT',
+            'city': 'TEXT',
+            'state': 'TEXT',
+            'country': 'TEXT',
+            'post': 'TEXT',
+            'phone': 'TEXT',
+            'role': 'TEXT',
+        }
+        for name, col_type in address_alter_map.items():
+            if name not in address_cols:
+                db.session.execute(text(f"ALTER TABLE addresses ADD COLUMN {name} {col_type}"))
+
+        if Address.query.count() == 0:
+            demo = Address(
+                user_id=1,
+                name='Demo User',
+                destination='Home',
+                is_default=1,
+                building='No. 1',
+                street='Demo Street',
+                city='Chengdu',
+                state='Sichuan',
+                country='China',
+                post='610000',
+                phone='13800000000',
+            )
+            db.session.add(demo)
+            db.session.commit()
+
+        
+        db.session.execute(text(
+            "CREATE TABLE IF NOT EXISTS map_sources ("
+            "id INTEGER PRIMARY KEY, "
+            "source_key TEXT, "
+            "left_layer TEXT, "
+            "right_layer TEXT, "
+            "extent_json TEXT"
+            ")"
+        ))
+        map_cols = {row[1] for row in db.session.execute(text("PRAGMA table_info(map_sources)"))}
+        map_alter_map = {
+            'source_key': 'TEXT',
+            'left_layer': 'TEXT',
+            'right_layer': 'TEXT',
+            'extent_json': 'TEXT',
+        }
+        for name, col_type in map_alter_map.items():
+            if name not in map_cols:
+                db.session.execute(text(f"ALTER TABLE map_sources ADD COLUMN {name} {col_type}"))
+
+        if MapSource.query.count() == 0:
+            defaults = {
+                'landcover1': {
+                    'leftLayerSourceName': 'Order:01_origin',
+                    'rightLayerSourceName': 'Order:01_result',
+                    'displayExtent': [103.99997502565384, 30.63120648264885, 104.03923586010933, 30.666814148426056],
+                },
+                'landcover2': {
+                    'leftLayerSourceName': 'Order:02_origin',
+                    'rightLayerSourceName': 'Order:02_result',
+                    'displayExtent': [104.0, 30.416, 104.125, 30.5],
+                },
+                'landcover3': {
+                    'leftLayerSourceName': 'Order:03_origin',
+                    'rightLayerSourceName': 'Order:03_result',
+                    'displayExtent': [116.4512586593628, 39.8638379573822, 116.47271633148193, 39.88529562950134],
+                },
+                'landcover4': {
+                    'leftLayerSourceName': 'Order:04_origin',
+                    'rightLayerSourceName': 'Order:04_result',
+                    'displayExtent': [104.44290161132812, 31.537628173828125, 104.56649780273438, 31.680450439453125],
+                },
+                'landcover5': {
+                    'leftLayerSourceName': 'Order:05_origin',
+                    'rightLayerSourceName': 'Order:05_result',
+                    'displayExtent': [105.828031125696, 29.87627039999999, 105.93544072569601, 29.9706984],
+                },
+                'landcover9': {
+                    'leftLayerSourceName': 'Order:09_origin',
+                    'rightLayerSourceName': 'Order:09_result',
+                    'displayExtent': [120.472014, 30.594255, 120.493325, 30.612688],
+                },
+                'landcover10': {
+                    'leftLayerSourceName': 'Order:10_origin',
+                    'rightLayerSourceName': 'Order:10_result',
+                    'displayExtent': [101.519029, 25.346247, 101.525773, 25.338679],
+                },
+                'landcover11': {
+                    'leftLayerSourceName': 'Order:11_origin',
+                    'rightLayerSourceName': 'Order:11_result',
+                    'displayExtent': [104.04708894019791, 30.67212841269444, 104.13360753793664, 30.72788053395538],
+                },
+            }
+            for key, payload in defaults.items():
+                source = MapSource(
+                    source_key=key,
+                    left_layer=payload.get('leftLayerSourceName'),
+                    right_layer=payload.get('rightLayerSourceName'),
+                    extent_json=json.dumps(payload.get('displayExtent') or []),
+                )
+                db.session.add(source)
+            db.session.commit()
+
+
+        db.session.execute(text(
+            "CREATE TABLE IF NOT EXISTS geoserver_configs ("
+            "id INTEGER PRIMARY KEY, "
+            "base_url TEXT, "
+            "workspace TEXT"
+            ")"
+        ))
+        geoserver_cols = {row[1] for row in db.session.execute(text("PRAGMA table_info(geoserver_configs)"))}
+        geoserver_alter_map = {
+            'base_url': 'TEXT',
+            'workspace': 'TEXT',
+        }
+        for name, col_type in geoserver_alter_map.items():
+            if name not in geoserver_cols:
+                db.session.execute(text(f"ALTER TABLE geoserver_configs ADD COLUMN {name} {col_type}"))
+
+        if GeoserverConfig.query.count() == 0:
+            demo = GeoserverConfig(base_url='http://localhost/geoserver', workspace='')
+            db.session.add(demo)
+            db.session.commit()
+
         db.session.execute(text(
             "CREATE TABLE IF NOT EXISTS orders ("
             "id INTEGER PRIMARY KEY, "
@@ -232,13 +460,15 @@ def create_app():
         if not User.query.filter_by(username='info@codedthemes.com').first():
             user = User(username='info@codedthemes.com', display_name='Demo User')
             user.set_password('admin123')
+            user.role = 'user'
             db.session.add(user)
             db.session.commit()
 
-        if not User.query.filter_by(username='info@codedthemes.com').first():
-            user = User(username='info@codedthemes.com', display_name='Demo User')
-            user.set_password('admin123')
-            db.session.add(user)
+        if not User.query.filter_by(username='admin@itopmap.com').first():
+            admin = User(username='admin@itopmap.com', display_name='Admin')
+            admin.set_password('admin123')
+            admin.role = 'admin'
+            db.session.add(admin)
             db.session.commit()
 
     # 绉诲姩瀵煎叆璇彞鍒拌繖閲岋紝闃叉寰幆瀵煎叆

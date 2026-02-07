@@ -16,7 +16,7 @@ class Login(Resource):
         if not user or not user.check_password(password):
             return {'message': 'Invalid username or password'}, 401
 
-        token = create_access_token(identity=str(user.id), additional_claims={'username': user.username})
+        token = create_access_token(identity=str(user.id), additional_claims={'username': user.username, 'role': user.role or 'user'})
         return {'token': token, 'user': user.to_dict()}
 
 class Logout(Resource):
