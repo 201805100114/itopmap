@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from flask import Flask, send_from_directory, make_response, session
+from flask import Flask, send_from_directory, make_response, session, jsonify
 from flask.sessions import SecureCookieSessionInterface
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
@@ -36,6 +36,18 @@ def create_app():
     # 鍒濆鍖?SQLAlchemy 鍜?JWTManager
     db.init_app(app)
     jwt.init_app(app)
+
+    @jwt.expired_token_loader
+    def expired_token_callback(jwt_header, jwt_payload):
+        return jsonify({'status': 'error', 'message': 'Token has expired'}), 401
+
+    @jwt.invalid_token_loader
+    def invalid_token_callback(error):
+        return jsonify({'status': 'error', 'message': 'Invalid token'}), 401
+
+    @jwt.unauthorized_loader
+    def missing_token_callback(error):
+        return jsonify({'status': 'error', 'message': 'Missing token'}), 401
 
     from api.models import User
     with app.app_context():
@@ -128,3 +140,4 @@ def create_app():
 if __name__ == '__main__':
     app = create_app()
     app.run('0.0.0.0',debug=True,port=5000)
+
