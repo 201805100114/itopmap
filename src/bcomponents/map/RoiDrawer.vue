@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
 /**
  *  本组件实现了一个绘制ROI的功能，用户可以在地图上绘制多边形，绘制完毕后会显示多边形的面积
  *  1. 鼠标下有一个小圆点，鼠标右侧有一个提示框A:点击开始绘制, 随着鼠标的移动，小圆点和提示框A都会跟着移动
@@ -348,6 +348,8 @@ export default defineComponent({
             // 移除当前绘制的几何形状
             if (sketch && sketch.getGeometry()) {
                 sketch.setGeometry(null);
+            ecommerceRoiStore.clearFeature();
+            formStore.updateUserSubmittedOrderRoiArea(null);
             }
             //draw.abortDrawing();// 取消绘图
             map.value.un('pointermove', pointerMoveHandler);
@@ -700,3 +702,4 @@ export default defineComponent({
     overflow: visible; // 确保子元素可见
 }
 </style>
+

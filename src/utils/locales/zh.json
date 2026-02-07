@@ -217,6 +217,7 @@
   "Specify Common Extraction Model": "如系统没有需要的提取模型，请指定常见的提取模型",
   "Specify Common Extraction Requirement": "如果系统没有需要的提取产品，请指定常见的提取需求",
   "Other Requirement": "请尽可能详尽地描述您的其他需求",
+  "Download ROI": "下载ROI",
   "Bitbucket Supported": "Bitbucket支持的自述、评论和Wiki",
   "Select ROI": "ROI选择",
   "Bill Due": "到期账单",

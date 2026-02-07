@@ -212,6 +212,7 @@
   "Specify Common Extraction Model": "Si le modèle nécessaire n'est pas disponible, veuillez spécifier un modèle courant",
   "Specify Common Extraction Requirement": "Si le produit nécessaire n'est pas disponible, veuillez spécifier une exigence courante",
   "Other Requirement": "Veuillez décrire autant que possible vos autres exigences",
+  "Download ROI": "Télécharger ROI",
   "Bitbucket Supported": "Documentation, commentaires et Wiki pris en charge par Bitbucket",
   "Select ROI": "Sélectionnez la zone d'intérêt (ROI)",
   "Bill Due": "Facture due",

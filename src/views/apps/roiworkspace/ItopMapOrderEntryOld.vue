@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
 import {
     ref,
     defineComponent,
@@ -54,16 +54,22 @@ import {
 } from '@/utils/itopmapgis/mapcontrols';
 import { initGlobalMapHub } from '@/utils/mapHub';
 
+import { useFormatArea } from '@/utils/composable';
+
 import type {
     ButtonValue
 } from '@/types/map/index';
-import {
-    Feature
-} from 'ol';
+import { Feature } from 'ol';
+import { Polygon } from 'ol/geom';
+import { currentDrawingRoiArea } from '@/stores/form';
+import { useEcommerceRoiStore } from '@/stores/apps/eCommerce/roi';
 
 export default defineComponent({
     setup() {
         const mapHub = initGlobalMapHub();
+        const formStore = currentDrawingRoiArea();
+        const ecommerceRoiStore = useEcommerceRoiStore();
+        const { formatArea } = useFormatArea();
         const map = ref<any | null>(null);
         const showCard = ref(false); //点击地图上的矢量，roi信息卡片是否展示
         const roiCardTitle = ref(''); //点击地图上的矢量，弹出卡片的标题
@@ -192,6 +198,14 @@ export default defineComponent({
                         roiCardTitle.value = roiProperties.title || "Default Title";
                         roiCardContent.value = roiProperties.desc_ || "Default Content";
                         roiCardRouter.value = roiProperties.router
+                        const clickedGeometry = (clickedROI as any).getGeometry?.();
+                        if (clickedGeometry) {
+                            const clonedFeature = new Feature(clickedGeometry.clone());
+                            ecommerceRoiStore.setFeature(clonedFeature);
+                            if (clickedGeometry instanceof Polygon) {
+                                formStore.updateUserSubmittedOrderRoiArea(formatArea(clickedGeometry));
+                            }
+                        }
                         // 移动地图的中心点到点击位置
                         map.value.getView().animate({
                             center: e.coordinate,
@@ -337,3 +351,6 @@ export default defineComponent({
     }
 }
 </style>
+
+
+

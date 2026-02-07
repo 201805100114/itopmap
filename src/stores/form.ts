@@ -11,7 +11,7 @@ export const currentDrawingRoiArea = defineStore({
     getUserSubmittedOrderRoiArea: (state: UserSubmittedOrderRoiAreaState) => state.userSubmittedOrderRoiArea,
   },
   actions: {
-    updateUserSubmittedOrderRoiArea(updatedRoiArea: string) {
+    updateUserSubmittedOrderRoiArea(updatedRoiArea: string | null) {
       this.userSubmittedOrderRoiArea = updatedRoiArea;
     }
   },

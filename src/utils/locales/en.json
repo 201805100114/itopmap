@@ -215,6 +215,7 @@
   "Specify Common Extraction Model": "If the system does not have the required extraction model, please specify a common extraction model",
   "Specify Common Extraction Requirement": "If the system does not have the required extraction product, please specify a common extraction requirement",
   "Other Requirement": "Please describe your other requirements in as much detail as possible",
+  "Download ROI": "Download ROI",
   "Bitbucket Supported": "Bitbucket Supported Markdown for READMEs,Comments and Wiki",
   "Select ROI": "Select ROI",
   "Bill Due": "Bill Due",
