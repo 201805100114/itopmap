@@ -1,4 +1,5 @@
-﻿# models.py
+﻿import json
+from datetime import datetime
 from app import db
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -55,4 +56,51 @@ class User(db.Model):
             'bankAccount': self.bank_account or ''
         }
 
+class Order(db.Model):
+    __tablename__ = 'orders'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, nullable=False)
+    status = db.Column(db.String(64), default='submitted')
+    items_json = db.Column(db.Text, nullable=False)
+    roi_geojson = db.Column(db.Text, nullable=True)
+    roi_area = db.Column(db.String(64), nullable=True)
+    date_start = db.Column(db.String(32), nullable=True)
+    date_end = db.Column(db.String(32), nullable=True)
+    model_selection_json = db.Column(db.Text, nullable=True)
+    additional_requirement = db.Column(db.Text, nullable=True)
+    payment_method = db.Column(db.String(64), nullable=True)
+    source = db.Column(db.String(32), nullable=True)
+    total_price = db.Column(db.Float, nullable=True)
+    shipping_json = db.Column(db.Text, nullable=True)
+    invoice_json = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+    def to_dict(self) -> dict:
+        def safe_load(val):
+            if not val:
+                return None
+            try:
+                return json.loads(val)
+            except Exception:
+                return val
+
+        return {
+            'id': self.id,
+            'userId': self.user_id,
+            'status': self.status,
+            'items': safe_load(self.items_json) or [],
+            'roiGeojson': self.roi_geojson or '',
+            'roiArea': self.roi_area or '',
+            'dateRange': {
+                'start': self.date_start,
+                'end': self.date_end,
+            } if self.date_start or self.date_end else None,
+            'modelSelection': safe_load(self.model_selection_json),
+            'additionalRequirement': self.additional_requirement or '',
+            'paymentMethod': self.payment_method or '',
+            'source': self.source or '',
+            'total': self.total_price,
+            'shipping': safe_load(self.shipping_json) or {},
+            'invoice': safe_load(self.invoice_json) or {},
+            'createdAt': self.created_at.isoformat() if self.created_at else None
+        }

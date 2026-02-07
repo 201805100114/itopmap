@@ -49,7 +49,7 @@ def create_app():
     def missing_token_callback(error):
         return jsonify({'status': 'error', 'message': 'Missing token'}), 401
 
-    from api.models import User
+    from api.models import User, Order
     with app.app_context():
         db.create_all()
         db.session.execute(text(
@@ -96,7 +96,49 @@ def create_app():
         db.session.execute(text("UPDATE users SET notify_email = 0 WHERE notify_email IS NULL"))
         db.session.execute(text("UPDATE users SET notify_product_update = 0 WHERE notify_product_update IS NULL"))
         db.session.execute(text("UPDATE users SET notify_user_survey = 0 WHERE notify_user_survey IS NULL"))
+
+        db.session.execute(text(
+            "CREATE TABLE IF NOT EXISTS orders ("
+            "id INTEGER PRIMARY KEY, "
+            "user_id INTEGER, "
+            "status TEXT, "
+            "items_json TEXT, "
+            "roi_geojson TEXT, "
+            "roi_area TEXT, "
+            "date_start TEXT, "
+            "date_end TEXT, "
+            "model_selection_json TEXT, "
+            "additional_requirement TEXT, "
+            "payment_method TEXT, "
+            "source TEXT, "
+            "total_price REAL, "
+            "shipping_json TEXT, "
+            "invoice_json TEXT, "
+            "created_at TEXT"
+            ")"
+        ))
+        order_cols = {row[1] for row in db.session.execute(text("PRAGMA table_info(orders)"))}
+        order_alter_map = {
+            'status': 'TEXT',
+            'items_json': 'TEXT',
+            'roi_geojson': 'TEXT',
+            'roi_area': 'TEXT',
+            'date_start': 'TEXT',
+            'date_end': 'TEXT',
+            'model_selection_json': 'TEXT',
+            'additional_requirement': 'TEXT',
+            'payment_method': 'TEXT',
+            'source': 'TEXT',
+            'total_price': 'REAL',
+            'shipping_json': 'TEXT',
+            'invoice_json': 'TEXT',
+            'created_at': 'TEXT',
+        }
+        for name, col_type in order_alter_map.items():
+            if name not in order_cols:
+                db.session.execute(text(f"ALTER TABLE orders ADD COLUMN {name} {col_type}"))
         db.session.commit()
+
         if not User.query.filter_by(username='info@codedthemes.com').first():
             user = User(username='info@codedthemes.com', display_name='Demo User')
             user.set_password('admin123')
@@ -140,4 +182,3 @@ def create_app():
 if __name__ == '__main__':
     app = create_app()
     app.run('0.0.0.0',debug=True,port=5000)
-

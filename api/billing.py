@@ -2,7 +2,7 @@
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
-from .models import User
+from .models import User, Order
 
 ORDER_HISTORY = [
     {
@@ -52,6 +52,27 @@ def _get_user():
     return user, None, None
 
 
+def _format_orders(orders):
+    formatted = []
+    for order in orders:
+        items = order.to_dict().get('items') or []
+        names = [item.get('name') or str(item.get('productId')) for item in items if isinstance(item, dict)]
+        product_name = ', '.join(names) if names else 'Unknown'
+        if len(names) > 1:
+            product_name = f"{names[0]} +{len(names)-1}"
+        purchased_at = order.created_at.strftime('%Y-%m-%d') if order.created_at else ''
+        price = order.total_price
+        formatted.append({
+            'id': order.id,
+            'productName': product_name,
+            'purchasedAt': purchased_at,
+            'paymentType': order.payment_method or '',
+            'price': f"{price:.2f}" if isinstance(price, (int, float)) else (price or ''),
+            'status': order.status or 'Submitted'
+        })
+    return formatted
+
+
 class Billing(Resource):
     @jwt_required()
     def get(self):
@@ -66,7 +87,9 @@ class Billing(Resource):
             'bankName': user.bank_name or '',
             'bankAccount': user.bank_account or ''
         }
-        return jsonify({'status': 'ok', 'data': {'invoice': invoice, 'orders': ORDER_HISTORY}})
+        orders = Order.query.filter_by(user_id=user.id).order_by(Order.created_at.desc()).all()
+        order_history = _format_orders(orders) if orders else ORDER_HISTORY
+        return jsonify({'status': 'ok', 'data': {'invoice': invoice, 'orders': order_history}})
 
     @jwt_required()
     def put(self):

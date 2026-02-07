@@ -1,0 +1,63 @@
+﻿import json
+from flask import jsonify, request
+from flask_restful import Resource
+from flask_jwt_extended import jwt_required, get_jwt_identity
+from app import db
+from .models import User, Order
+
+
+def _get_user():
+    identity = get_jwt_identity()
+    try:
+        user_id = int(identity)
+    except (TypeError, ValueError):
+        return None, jsonify({'status': 'error', 'message': 'Invalid token subject'}), 401
+    user = User.query.filter_by(id=user_id).first()
+    if not user:
+        return None, jsonify({'status': 'error', 'message': 'User not found'}), 404
+    return user, None, None
+
+
+class Orders(Resource):
+    @jwt_required()
+    def get(self):
+        user, error_resp, status = _get_user()
+        if not user:
+            return error_resp, status
+        orders = Order.query.filter_by(user_id=user.id).order_by(Order.created_at.desc()).all()
+        return jsonify({'status': 'ok', 'data': [order.to_dict() for order in orders]})
+
+    @jwt_required()
+    def post(self):
+        user, error_resp, status = _get_user()
+        if not user:
+            return error_resp, status
+
+        data = request.get_json(silent=True) or {}
+        items = data.get('items') or []
+        if not isinstance(items, list) or len(items) == 0:
+            return jsonify({'status': 'error', 'message': 'Items required'}), 400
+
+        date_range = data.get('dateRange') or {}
+        date_start = date_range.get('start') if isinstance(date_range, dict) else None
+        date_end = date_range.get('end') if isinstance(date_range, dict) else None
+
+        order = Order(
+            user_id=user.id,
+            status='submitted',
+            items_json=json.dumps(items, ensure_ascii=False),
+            roi_geojson=data.get('roiGeojson') or '',
+            roi_area=data.get('roiArea') or '',
+            date_start=date_start,
+            date_end=date_end,
+            model_selection_json=json.dumps(data.get('modelSelection'), ensure_ascii=False) if data.get('modelSelection') is not None else None,
+            additional_requirement=data.get('additionalRequirement') or '',
+            payment_method=data.get('paymentMethod') or '',
+            source=data.get('source') or '',
+            total_price=data.get('total'),
+            shipping_json=json.dumps(data.get('shipping') or {}, ensure_ascii=False),
+            invoice_json=json.dumps(data.get('invoice') or {}, ensure_ascii=False),
+        )
+        db.session.add(order)
+        db.session.commit()
+        return jsonify({'status': 'ok', 'data': order.to_dict()})
