@@ -3,11 +3,9 @@ import {
     ref,
     defineComponent,
     onMounted,
-    watch,
-    onUnmounted,
-    nextTick,
+    onUnmounted
 } from 'vue';
-import { debounce } from 'lodash-es';
+import { useMapLayout } from '@/utils/mapLayout';
 
 import 'ol/ol.css';
 import {
@@ -18,9 +16,6 @@ import {
 import {
     defaults as defaultControls
 } from 'ol/control';
-import {
-    useCustomizerStore
-} from '@/stores/customizer';
 
 import {
     baseLayers
@@ -30,24 +25,10 @@ import { initGlobalMapHub } from '@/utils/mapHub';
 
 export default defineComponent({
     setup(props, context) {
-        const customizer = useCustomizerStore();
         const mapHub = initGlobalMapHub();
 
         const mapContain = ref<HTMLElement | null>(null);
-
-        let clientHeight = 0;
-        const updateClientHeight = () => {
-            const headerHeight = 64;
-            const footerHeight = 48;
-            // 添加 2px 的误差补偿
-            clientHeight = window.innerHeight - headerHeight - footerHeight - 2; 
-        };
-
-        window.onresize = () => {
-            updateClientHeight();
-        };
-        updateClientHeight();
-        //
+        const { clientHeight, watchLayout } = useMapLayout();
 
         // openlayers地图对象
         const map = ref<Map | null>(null);
@@ -94,16 +75,7 @@ export default defineComponent({
             });
         };
 
-        const sidebarDebounce = debounce(() => {
-            nextTick(() => {
-                map.value?.updateSize();
-                map.value?.render();
-            });
-        }, 200);
-
-        watch(() => customizer.mini_sidebar, () => {
-            sidebarDebounce();
-        });
+        let stopLayoutWatch: (() => void) | null = null;
 
         onMounted(() => {
             if (mapContain.value !== null) {
@@ -125,6 +97,10 @@ export default defineComponent({
                 mapHub.on('地图:放大', handleZoomIn);
                 mapHub.on('地图:缩小', handleZoomOut);
                 mapHub.on('底图:切换', handleBaseLayerToggle);
+                stopLayoutWatch = watchLayout(() => {
+                    map.value?.updateSize();
+                    map.value?.render();
+                });
             } else {
                 // handle the case where mapContainer.value is null
             }
@@ -140,7 +116,10 @@ export default defineComponent({
             mapHub.off('地图:缩小', handleZoomOut);
             mapHub.off('底图:切换', handleBaseLayerToggle);
             mapHub.setMap(null);
-            sidebarDebounce.cancel();
+            if (stopLayoutWatch) {
+                stopLayoutWatch();
+                stopLayoutWatch = null;
+            }
         });
 
         return {

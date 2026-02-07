@@ -1,11 +1,10 @@
-<script lang="ts">
+﻿<script lang="ts">
 import {
     defineComponent,
     onMounted,
     onUnmounted,
     ref,
-    watch,
-    nextTick
+    watch
 } from "vue";
 import {
     Map,
@@ -32,9 +31,6 @@ import { mapApi } from '@/api';
 import {
     setSource
 } from './SwipMapOperation'
-import {
-    useCustomizerStore
-} from '@/stores/customizer';
 
 import type {
     ButtonValue
@@ -42,6 +38,8 @@ import type {
 import {
     debounce
 } from 'lodash-es';
+import { useMapLayout } from '@/utils/mapLayout';
+import { ZoomInIcon, ZoomOutIcon } from 'vue-tabler-icons';
 
 export default defineComponent({
     name: "SwipMap",
@@ -52,28 +50,32 @@ export default defineComponent({
         },
     },
     setup(props) {
-        const customizer = useCustomizerStore();
-
         const mapContainer = ref<HTMLDivElement | null>(null);
         const mapContain = ref<ButtonValue | null>(null);
-
-        let clientHeight = ref<number>(0);
-        const updateClientHeight = () => {
-            const headerHeight = 64;
-            const footerHeight = 48;
-            // 添加 2px 的误差补偿
-            clientHeight.value = window.innerHeight - headerHeight - footerHeight - 2;
-        };
+        const { clientHeight, watchLayout } = useMapLayout();
 
         const debouncedRender = debounce(() => {
             map?.render();
         }, 50);
+
+        let swipeRaf = 0;
+        const scheduleSwipeRender = () => {
+            if (swipeRaf) return;
+            swipeRaf = requestAnimationFrame(() => {
+                swipeRaf = 0;
+                map?.render();
+            });
+        };
 
         const swipeValue = ref(50);
         const swipeListener = () => {
             requestAnimationFrame(() => {
                 debouncedRender();
             });
+        };
+        const handleSwipeChange = (value: number) => {
+            swipeValue.value = value;
+            scheduleSwipeRender();
         };
 
         // 添加节流式更新
@@ -85,6 +87,22 @@ export default defineComponent({
                 map?.render();
             }
             debouncedRender(); // 确保最后一次更新
+        };
+
+        const handleZoomIn = () => {
+            const view = map?.getView?.();
+            const currentZoom = view?.getZoom?.();
+            if (currentZoom !== undefined) {
+                view?.animate({ zoom: currentZoom + 1, duration: 300 });
+            }
+        };
+
+        const handleZoomOut = () => {
+            const view = map?.getView?.();
+            const currentZoom = view?.getZoom?.();
+            if (currentZoom !== undefined) {
+                view?.animate({ zoom: currentZoom - 1, duration: 300 });
+            }
         };
 
         const mapSources = ref<Record<string, any> | null>(null);
@@ -174,7 +192,7 @@ export default defineComponent({
                         target: mapContainElement,
                         controls: defaultControls({
                             attribution: false,
-                            zoom: true,
+                            zoom: false,
                             rotate: false
                         }),
                         layers: [leftLayer, rightLayer],
@@ -216,23 +234,29 @@ export default defineComponent({
             }
 
         };
+        let stopLayoutWatch: (() => void) | null = null;
         onMounted(async () => {
-            await updateClientHeight();
             await setMap();
+            stopLayoutWatch = watchLayout(() => {
+                if (map) {
+                    map.updateSize();
+                    debouncedRender();
+                }
+            });
         });
         onUnmounted(() => {
             map.setTarget(null);
             map.dispose();
             map = null;
+            if (stopLayoutWatch) {
+                stopLayoutWatch();
+                stopLayoutWatch = null;
+            }
         });
         watch(() => props.mapIdentifiers, () => {
             setMap();
         });
-        watch(() => customizer.mini_sidebar, debounce(async () => {
-            await nextTick();
-            map?.updateSize();
-            debouncedRender();
-        }, 180));
+        // layout changes are handled by useMapLayout
 
         const renderMap = () => {
             map.value?.render()
@@ -242,8 +266,11 @@ export default defineComponent({
             swipeValue,
             mapContain,
             swipeListener: optimizedSwipeListener,
+            handleSwipeChange,
             clientHeight,
-            renderMap
+            renderMap,
+            handleZoomIn,
+            handleZoomOut
         };
     },
 });
@@ -252,12 +279,34 @@ export default defineComponent({
 <template>
     <v-row>
         <v-col cols="12">
-            <input id="swipe" type="range" min="0" max="100" step="1" v-model="swipeValue" @input="swipeListener"
-                @change="renderMap" style="width: 100%;" />
+            <v-slider
+                class="swipe-slider"
+                :model-value="swipeValue"
+                min="0"
+                max="100"
+                step="1"
+                hide-details
+                density="compact"
+                @update:modelValue="handleSwipeChange"
+                @end="renderMap"
+            ></v-slider>
         </v-col>
     </v-row>
-    <v-card ref="mapContain" width="100%" :height="clientHeight" class="example-map">
-    </v-card>
+    <div class="example-map-wrapper" :style="{ height: `${clientHeight}px` }">
+        <v-card ref="mapContain" width="100%" :height="clientHeight" class="example-map"></v-card>
+        <v-sheet class="example-zoom-controls d-flex flex-column gap-2" color="rgba(0,0,0,0)">
+            <v-btn class="text-secondary" color="lightsecondary" rounded="sm" variant="flat" size="middle"
+                @click="handleZoomIn">
+                <v-tooltip activator="parent" text="放大" location="right" />
+                <ZoomInIcon size="30" />
+            </v-btn>
+            <v-btn class="text-secondary" color="lightsecondary" rounded="sm" variant="flat" size="middle"
+                @click="handleZoomOut">
+                <v-tooltip activator="parent" text="缩小" location="right" />
+                <ZoomOutIcon size="30" />
+            </v-btn>
+        </v-sheet>
+    </div>
 </template>
 
 <style scoped>
@@ -268,9 +317,27 @@ export default defineComponent({
     height: calc(100vh - 135px) !important;
 }
 
+.example-map-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.swipe-slider {
+    position: relative;
+    z-index: 20;
+}
+
+.example-zoom-controls {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 10;
+}
+
 .container {
     height: calc(100vh - 120px);
     display: flex;
     flex-direction: column;
 }
 </style>
+
