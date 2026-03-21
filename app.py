@@ -398,20 +398,22 @@ def create_app():
             "CREATE TABLE IF NOT EXISTS geoserver_configs ("
             "id INTEGER PRIMARY KEY, "
             "base_url TEXT, "
-            "workspace TEXT"
+            "workspace TEXT, "
+            "admin_url TEXT"
             ")"
         ))
         geoserver_cols = {row[1] for row in db.session.execute(text("PRAGMA table_info(geoserver_configs)"))}
         geoserver_alter_map = {
             'base_url': 'TEXT',
             'workspace': 'TEXT',
+            'admin_url': 'TEXT',
         }
         for name, col_type in geoserver_alter_map.items():
             if name not in geoserver_cols:
                 db.session.execute(text(f"ALTER TABLE geoserver_configs ADD COLUMN {name} {col_type}"))
 
         if GeoserverConfig.query.count() == 0:
-            demo = GeoserverConfig(base_url='http://localhost/geoserver', workspace='')
+            demo = GeoserverConfig(base_url='http://localhost/geoserver', workspace='', admin_url='http://localhost/geoserver/web/')
             db.session.add(demo)
             db.session.commit()
 

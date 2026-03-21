@@ -136,11 +136,17 @@ class GeoserverConfig(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     base_url = db.Column(db.String(255), nullable=False)
     workspace = db.Column(db.String(128), nullable=True)
+    admin_url = db.Column(db.String(255), nullable=True)
 
     def to_dict(self):
+        base_url = self.base_url or ''
+        resolved_admin_url = (self.admin_url or '').strip()
+        if not resolved_admin_url and base_url:
+            resolved_admin_url = f"{base_url.rstrip('/')}/web/"
         return {
-            'baseUrl': self.base_url,
-            'workspace': self.workspace or ''
+            'baseUrl': base_url,
+            'workspace': self.workspace or '',
+            'adminUrl': resolved_admin_url
         }
 
 
