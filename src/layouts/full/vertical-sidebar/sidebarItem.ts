@@ -177,6 +177,12 @@ const sidebarItem: menu[] = [
         adminOnly: true
       },
       {
+        title: 'GeoServer Management',
+        icon: CircleIcon,
+        to: '/admin/geoserver',
+        adminOnly: true
+      },
+      {
         title: 'Article Management',
         icon: CircleIcon,
         to: '/admin/articles',

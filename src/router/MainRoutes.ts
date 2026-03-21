@@ -113,6 +113,12 @@ const MainRoutes = {
       meta: { requiresAdmin: true }
     },
     {
+      name: 'Admin GeoServer',
+      path: '/admin/geoserver',
+      component: () => import('@/views/apps/admin/AdminGeoserverRedirect.vue'),
+      meta: { requiresAdmin: true }
+    },
+    {
       name: 'Admin Articles',
       path: '/admin/articles',
       component: () => import('@/views/apps/admin/AdminArticles.vue'),

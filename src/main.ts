@@ -17,7 +17,7 @@ import { createI18n } from 'vue-i18n';
 import messages from '@/utils/locales/messages';
 import TawkMessengerVue from '@tawk.to/tawk-messenger-vue-3';
 import axios from '@/utils/axios';
-import { setGeoserverBaseUrl } from '@/utils/geobackend/geoserver';
+import { setGeoserverAdminUrl, setGeoserverBaseUrl } from '@/utils/geobackend/geoserver';
 import { initGlobalMapHub } from '@/utils/mapHub';
 import "vue3-openlayers/vue3-openlayers.css";
 import OpenLayersMap, {
@@ -69,6 +69,9 @@ async function initGeoserverConfig() {
     const data = res.data?.data ?? res.data;
     if (data?.baseUrl) {
       setGeoserverBaseUrl(data.baseUrl);
+    }
+    if (data?.adminUrl) {
+      setGeoserverAdminUrl(data.adminUrl);
     }
   } catch (error) {
     console.warn('Failed to load geoserver config:', error);
