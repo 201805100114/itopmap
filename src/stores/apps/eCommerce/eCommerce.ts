@@ -83,10 +83,34 @@ export const useEcomStore = defineStore({
       }
       const normalizedProductId = typeof productId === 'string' ? parseInt(productId, 10) : productId;
       const product = this.products.find(p => p.id === normalizedProductId);
-      console.log(product.markdownPath,'260124');
+      console.log(product?.markdownPath,'260124');
       return product ? product.markdownPath : '';
     },
     //产品的md介绍文件的路径获取产品内容
+    async getProductDetailContent(productId: number | string, language: string) {
+      if (!this.products || this.products.length === 0) {
+        await this.fetchProducts();
+      }
+      const normalizedProductId = typeof productId === 'string' ? parseInt(productId, 10) : productId;
+      const product = this.products.find((p) => p.id === normalizedProductId);
+      if (!product) {
+        this.selectedProductDetails = '';
+        return '';
+      }
+
+      const markdownPath = product.markdownPath || '';
+      if (!markdownPath) {
+        this.selectedProductDetails = '';
+        return '';
+      }
+
+      const languageSuffix = language === 'en' ? '.en.md' : '.zh.md';
+      const resolvedPath = markdownPath.toLowerCase().endsWith('.md')
+        ? markdownPath
+        : `${markdownPath}${languageSuffix}`;
+      await this.loadMarkdownContent(resolvedPath);
+      return this.selectedProductDetails || '';
+    },
     async loadMarkdownContent(markdownPath:string) {
       try {
         console.log(markdownPath,'260124-3');

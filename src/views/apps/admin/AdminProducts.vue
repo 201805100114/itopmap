@@ -20,7 +20,8 @@ const form = ref({
   popularity: null,
   image: '',
   state: '',
-  categories: ''
+  categories: '',
+  markdownPath: ''
 });
 
 const snackbar = ref(false);
@@ -63,7 +64,8 @@ const openCreate = () => {
     popularity: null,
     image: '',
     state: '',
-    categories: ''
+    categories: '',
+    markdownPath: ''
   };
   dialog.value = true;
 };
@@ -89,7 +91,8 @@ const submit = async () => {
     popularity: toNumber(form.value.popularity),
     image: form.value.image || '',
     state: form.value.state || '',
-    categories: form.value.categories || ''
+    categories: form.value.categories || '',
+    markdownPath: form.value.markdownPath || ''
   };
   try {
     if (isEdit.value) {
@@ -183,6 +186,9 @@ onMounted(loadProducts);
           </v-col>
           <v-col cols="12">
             <v-text-field v-model="form.categories" :label="$t('Categories')" variant="outlined" />
+          </v-col>
+          <v-col cols="12">
+            <v-text-field v-model="form.markdownPath" :label="$t('Markdown Path')" variant="outlined" />
           </v-col>
         </v-row>
       </v-card-text>
