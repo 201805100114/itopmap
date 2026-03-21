@@ -1,5 +1,6 @@
-﻿import json
-from flask import jsonify, request
+import json
+import os
+from flask import jsonify, request, current_app, send_file
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
@@ -61,3 +62,26 @@ class Orders(Resource):
         db.session.add(order)
         db.session.commit()
         return jsonify({'status': 'ok', 'data': order.to_dict()})
+
+
+class OrderResultZip(Resource):
+    @jwt_required()
+    def get(self, order_id):
+        user, error_resp, status = _get_user()
+        if not user:
+            return error_resp, status
+
+        order = Order.query.filter_by(id=order_id, user_id=user.id).first()
+        if not order:
+            return jsonify({'status': 'error', 'message': 'Order not found'}), 404
+        if order.status != 'completed':
+            return jsonify({'status': 'error', 'message': 'Order is not completed'}), 400
+        if not order.result_zip_path:
+            return jsonify({'status': 'error', 'message': 'Result zip not found'}), 404
+
+        upload_root = current_app.config.get('UPLOAD_FOLDER')
+        file_path = os.path.join(upload_root, order.result_zip_path.replace('/', os.sep))
+        if not os.path.isfile(file_path):
+            return jsonify({'status': 'error', 'message': 'Result zip not found'}), 404
+
+        return send_file(file_path, as_attachment=True, download_name=order.result_zip_name or f'order-{order.id}.zip')

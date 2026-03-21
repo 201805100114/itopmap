@@ -244,6 +244,8 @@ class Order(db.Model):
     total_price = db.Column(db.Float, nullable=True)
     shipping_json = db.Column(db.Text, nullable=True)
     invoice_json = db.Column(db.Text, nullable=True)
+    result_zip_path = db.Column(db.String(255), nullable=True)
+    result_zip_name = db.Column(db.String(255), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     def to_dict(self) -> dict:
@@ -273,5 +275,7 @@ class Order(db.Model):
             'total': self.total_price,
             'shipping': safe_load(self.shipping_json) or {},
             'invoice': safe_load(self.invoice_json) or {},
+            'resultZipName': self.result_zip_name or '',
+            'hasResultZip': bool(self.result_zip_path),
             'createdAt': self.created_at.isoformat() if self.created_at else None
         }

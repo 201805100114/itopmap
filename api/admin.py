@@ -1,4 +1,6 @@
-from flask import jsonify, request
+import os
+import uuid
+from flask import jsonify, request, current_app, send_file
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
 import json
@@ -56,6 +58,79 @@ class AdminOrderDetail(Resource):
             'displayName': user.display_name or user.username
         } if user else None
         return jsonify({'status': 'ok', 'data': payload})
+
+
+class AdminOrderResultZip(Resource):
+    @jwt_required()
+    def post(self, order_id):
+        admin, error_resp, status = _get_admin()
+        if not admin:
+            return error_resp, status
+
+        order = Order.query.filter_by(id=order_id).first()
+        if not order:
+            return jsonify({'status': 'error', 'message': 'Order not found'}), 404
+
+        if 'file' not in request.files:
+            return jsonify({'status': 'error', 'message': 'No file uploaded'}), 400
+        file = request.files['file']
+        if not file or file.filename == '':
+            return jsonify({'status': 'error', 'message': 'No file uploaded'}), 400
+
+        ext = os.path.splitext(file.filename)[1].lower()
+        if ext != '.zip':
+            return jsonify({'status': 'error', 'message': 'Only zip files are allowed'}), 400
+
+        upload_root = current_app.config.get('UPLOAD_FOLDER')
+        if not upload_root:
+            return jsonify({'status': 'error', 'message': 'Upload folder not configured'}), 500
+
+        result_dir = os.path.join(upload_root, 'order_results')
+        os.makedirs(result_dir, exist_ok=True)
+
+        if order.result_zip_path:
+            old_path = os.path.join(upload_root, order.result_zip_path.replace('/', os.sep))
+            if os.path.isfile(old_path):
+                try:
+                    os.remove(old_path)
+                except OSError:
+                    pass
+
+        stored_name = f"order_{order.id}_{uuid.uuid4().hex}.zip"
+        file_path = os.path.join(result_dir, stored_name)
+        file.save(file_path)
+
+        order.result_zip_path = f"order_results/{stored_name}"
+        order.result_zip_name = file.filename
+        db.session.commit()
+
+        payload = order.to_dict()
+        user = User.query.filter_by(id=order.user_id).first()
+        payload['user'] = {
+            'id': user.id,
+            'username': user.username,
+            'displayName': user.display_name or user.username
+        } if user else None
+        return jsonify({'status': 'ok', 'data': payload})
+
+    @jwt_required()
+    def get(self, order_id):
+        admin, error_resp, status = _get_admin()
+        if not admin:
+            return error_resp, status
+
+        order = Order.query.filter_by(id=order_id).first()
+        if not order:
+            return jsonify({'status': 'error', 'message': 'Order not found'}), 404
+        if not order.result_zip_path:
+            return jsonify({'status': 'error', 'message': 'Result zip not found'}), 404
+
+        upload_root = current_app.config.get('UPLOAD_FOLDER')
+        file_path = os.path.join(upload_root, order.result_zip_path.replace('/', os.sep))
+        if not os.path.isfile(file_path):
+            return jsonify({'status': 'error', 'message': 'Result zip not found'}), 404
+
+        return send_file(file_path, as_attachment=True, download_name=order.result_zip_name or f'order-{order.id}.zip')
 
     @jwt_required()
     def put(self, order_id):

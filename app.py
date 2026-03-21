@@ -434,6 +434,8 @@ def create_app():
             "total_price REAL, "
             "shipping_json TEXT, "
             "invoice_json TEXT, "
+            "result_zip_path TEXT, "
+            "result_zip_name TEXT, "
             "created_at TEXT"
             ")"
         ))
@@ -452,6 +454,8 @@ def create_app():
             'total_price': 'REAL',
             'shipping_json': 'TEXT',
             'invoice_json': 'TEXT',
+            'result_zip_path': 'TEXT',
+            'result_zip_name': 'TEXT',
             'created_at': 'TEXT',
         }
         for name, col_type in order_alter_map.items():

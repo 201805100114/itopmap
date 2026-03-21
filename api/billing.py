@@ -68,7 +68,9 @@ def _format_orders(orders):
             'purchasedAt': purchased_at,
             'paymentType': order.payment_method or '',
             'price': f"{price:.2f}" if isinstance(price, (int, float)) else (price or ''),
-            'status': order.status or 'Submitted'
+            'status': order.status or 'Submitted',
+            'canDownloadResult': bool(order.result_zip_path) and (order.status == 'completed'),
+            'resultZipName': order.result_zip_name or ''
         })
     return formatted
 
