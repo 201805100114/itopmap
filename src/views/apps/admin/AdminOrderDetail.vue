@@ -51,6 +51,43 @@
                   更新状态
                 </v-btn>
               </div>
+              <div class="text-subtitle-2 text-medium-emphasis mt-4 mb-1">结果压缩包</div>
+              <div class="zip-upload-field mt-2">
+                <input
+                  ref="zipInputRef"
+                  class="zip-upload-input"
+                  type="file"
+                  accept=".zip,application/zip"
+                  @change="handleZipFileChange"
+                />
+              </div>
+              <div class="text-caption text-medium-emphasis mt-2">
+                {{ selectedZipFile?.name || '未选择压缩包' }}
+              </div>
+              <div class="d-flex flex-wrap gap-2 mt-3">
+                <v-btn
+                  size="small"
+                  color="primary"
+                  variant="flat"
+                  :loading="uploadingZip"
+                  :disabled="uploadingZip || !selectedZipFile"
+                  @click="uploadResultZip"
+                >
+                  上传压缩包
+                </v-btn>
+                <v-btn
+                  size="small"
+                  variant="tonal"
+                  color="primary"
+                  :disabled="!order.hasResultZip"
+                  @click="downloadResultZip"
+                >
+                  下载当前压缩包
+                </v-btn>
+              </div>
+              <div class="text-caption text-medium-emphasis mt-2">
+                {{ order.resultZipName || '暂未上传结果压缩包' }}
+              </div>
             </v-col>
             <v-col cols="12" md="6">
               <div class="text-subtitle-2 text-medium-emphasis mb-1">提交时间</div>
@@ -121,7 +158,10 @@ const router = useRouter();
 const loading = ref(false);
 const order = ref<any>(null);
 const updating = ref(false);
+const uploadingZip = ref(false);
 const selectedStatus = ref('');
+const selectedZipFile = ref<File | null>(null);
+const zipInputRef = ref<HTMLInputElement | null>(null);
 const statusOptions = [
   { title: '已提交', value: 'submitted' },
   { title: '处理中', value: 'processing' },
@@ -165,6 +205,50 @@ const updateStatus = async () => {
   }
 };
 
+const handleZipFileChange = (event: Event) => {
+  const target = event.target as HTMLInputElement | null;
+  const file = target?.files?.[0] || null;
+  selectedZipFile.value = file;
+};
+
+const uploadResultZip = async () => {
+  if (!selectedZipFile.value) return;
+  try {
+    uploadingZip.value = true;
+    const formData = new FormData();
+    formData.append('file', selectedZipFile.value);
+    const res = await axios.post(`/admin/orders/${route.params.id}/result-zip`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    order.value = res.data?.data ?? order.value;
+    selectedZipFile.value = null;
+    if (zipInputRef.value) {
+      zipInputRef.value.value = '';
+    }
+  } catch (error) {
+    console.error('Failed to upload result zip', error);
+  } finally {
+    uploadingZip.value = false;
+  }
+};
+
+const downloadResultZip = async () => {
+  try {
+    const res = await axios.get(`/admin/orders/${route.params.id}/result-zip`, {
+      responseType: 'blob'
+    });
+    const blob = new Blob([res.data], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = order.value?.resultZipName || `order-${order.value?.id || 'result'}.zip`;
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error('Failed to download result zip', error);
+  }
+};
+
 const downloadRoi = () => {
   const content = order.value?.roiGeojson;
   if (!content) return;
@@ -186,6 +270,20 @@ onMounted(fetchDetail);
   grid-template-columns: minmax(160px, 220px) max-content;
   gap: 12px;
   align-items: center;
+}
+
+.gap-2 {
+  gap: 8px;
+}
+
+.zip-upload-field {
+  border: 1px solid rgba(0, 0, 0, 0.23);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.zip-upload-input {
+  width: 100%;
 }
 
 .status-select :deep(.v-field) {

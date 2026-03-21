@@ -52,6 +52,24 @@ const handleConfirm = async () => {
   }
 };
 
+const downloadResultZip = async (history: any) => {
+  if (!history?.id || !history?.canDownloadResult) return;
+  try {
+    const res = await axios.get(`/orders/${history.id}/result-zip`, {
+      responseType: 'blob'
+    });
+    const blob = new Blob([res.data], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = history.resultZipName || `order-${history.id}.zip`;
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error('Failed to download result zip', error);
+  }
+};
+
 onMounted(fetchBilling);
 </script>
 
@@ -142,6 +160,7 @@ onMounted(fetchBilling);
                 <th class="text-left">{{ $t('Payment Type') }}</th>
                 <th class="text-left">{{ $t('Price') }}</th>
                 <th class="text-left">{{ $t('Order Status') }}</th>
+                <th class="text-left">{{ $t('Actions') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -151,6 +170,18 @@ onMounted(fetchBilling);
                 <td>{{ $t(history.paymentType) }}</td>
                 <td>{{ $t(history.price) }}</td>
                 <td>{{ $t(history.status) }}</td>
+                <td>
+                  <v-btn
+                    v-if="history.canDownloadResult"
+                    size="small"
+                    variant="tonal"
+                    color="primary"
+                    @click="downloadResultZip(history)"
+                  >
+                    {{ $t('Download Result Zip') }}
+                  </v-btn>
+                  <span v-else class="text-medium-emphasis">-</span>
+                </td>
               </tr>
             </tbody>
           </v-table>
