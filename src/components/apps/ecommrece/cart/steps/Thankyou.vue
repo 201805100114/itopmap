@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import completed from '@/assets/images/e-commerce/completed.png';
 
 const { t } = useI18n();
 
@@ -32,7 +31,6 @@ const downloadInvoice = () => {
         {{ $t('Your order id') }}:
         <span class="text-primary">{{ orderIdText }}</span>
       </p>
-      <img :src="completed" alt="Thankyou" class="w-100 my-6" />
       <small class="text-medium-emphasis">{{ $t('Order help text') }}</small><br />
       <span class="text-error">(555) 492-2175</span>
       <div class="d-sm-flex align-center justify-center gap-3 mt-5 mb-5">

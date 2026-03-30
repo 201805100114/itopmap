@@ -13,6 +13,7 @@ const isEdit = ref(false);
 const form = ref({
   id: 0,
   name: '',
+  displayName: '',
   description: '',
   salePrice: null,
   offerPrice: null,
@@ -57,6 +58,7 @@ const openCreate = () => {
   form.value = {
     id: 0,
     name: '',
+    displayName: '',
     description: '',
     salePrice: null,
     offerPrice: null,
@@ -70,20 +72,41 @@ const openCreate = () => {
   dialog.value = true;
 };
 
+const resolveProductDisplayName = (item) => {
+  const explicitTitle = (item && (item.displayName || item.title)) || '';
+  if (explicitTitle) return explicitTitle;
+
+  const rawName = (item && item.name) || '';
+  if (!rawName) return '';
+
+  const translated = t(rawName);
+  return translated !== rawName ? translated : rawName;
+};
+
 const openEdit = (item) => {
   isEdit.value = true;
-  form.value = { ...item };
+  form.value = {
+    ...item,
+    name: item?.name || '',
+    displayName: resolveProductDisplayName(item)
+  };
   dialog.value = true;
 };
 
 const submit = async () => {
-  if (!form.value.name || !form.value.name.trim()) {
+  if (!form.value.displayName || !form.value.displayName.trim()) {
     snackbarText.value = t('Product Name Required');
     snackbar.value = true;
     return;
   }
+  const rawName = (form.value.name || '').trim();
+  const displayName = form.value.displayName.trim();
+  const rawNameTranslated = rawName ? t(rawName) : '';
+  const isRawNameI18nKey = !!rawName && rawNameTranslated !== rawName;
+  const displayUnchangedFromI18n = isRawNameI18nKey && displayName === rawNameTranslated;
+
   const payload = {
-    name: form.value.name.trim(),
+    name: displayUnchangedFromI18n ? rawName : displayName,
     description: form.value.description || '',
     salePrice: toNumber(form.value.salePrice),
     offerPrice: toNumber(form.value.offerPrice),
@@ -138,7 +161,7 @@ onMounted(loadProducts);
       </thead>
       <tbody>
         <tr v-for="item in products" :key="item.id">
-          <td class="text-truncate" style="max-width: 220px">{{ item.name }}</td>
+          <td class="text-truncate" style="max-width: 220px">{{ resolveProductDisplayName(item) }}</td>
           <td>{{ displayValue(item.offerPrice) }}</td>
           <td>{{ displayValue(item.salePrice) }}</td>
           <td>{{ displayValue(item.rating) }}</td>
@@ -161,7 +184,7 @@ onMounted(loadProducts);
       <v-card-text>
         <v-row>
           <v-col cols="12" md="6">
-            <v-text-field v-model="form.name" :label="$t('Product Name')" variant="outlined" />
+            <v-text-field v-model="form.displayName" :label="$t('Product Name')" variant="outlined" />
           </v-col>
           <v-col cols="12" md="6">
             <v-text-field v-model="form.state" :label="$t('State')" variant="outlined" />

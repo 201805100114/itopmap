@@ -1,5 +1,5 @@
-import fs from 'fs';
-import path from 'path';
+// import fs from 'fs';
+// import path from 'path';
 import { fileURLToPath, URL } from 'url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
@@ -31,6 +31,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
+      //@ts-ignore
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
   },

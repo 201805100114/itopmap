@@ -71,7 +71,7 @@ const { t } = useI18n();
     width: 313px;
     background-size: 380px;
     height: 280px;
-    background-image: url('@/assets/images/auth/auth-signup-blue-card.svg');
+    background-image: url('');
     background-repeat: no-repeat;
     background-position: center;
     animation: 15s wings ease-in-out infinite;
@@ -84,7 +84,7 @@ const { t } = useI18n();
     width: 243px;
     height: 210px;
     background-size: 380px;
-    background-image: url('@/assets/images/auth/auth-mail-blue-card.svg');
+    background-image: url('');
     background-repeat: no-repeat;
     background-position: center;
     animation: 15s wings ease-in-out infinite;
@@ -92,6 +92,6 @@ const { t } = useI18n();
   }
 }
 .bgpattern {
-  background: url('@/assets/images/auth/auth-pattern.svg') repeat;
+  background: url('') repeat;
 }
 </style>
