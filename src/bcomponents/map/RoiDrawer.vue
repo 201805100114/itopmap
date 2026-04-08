@@ -31,6 +31,7 @@ import { throttle, debounce } from 'lodash-es';
 
 import 'ol/ol.css';
 import Draw from 'ol/interaction/Draw';
+import { fromLonLat } from 'ol/proj';
 import {
     Circle as CircleStyle,
     Fill,
@@ -40,6 +41,7 @@ import {
 import {
     Polygon
 } from 'ol/geom';
+import Point from 'ol/geom/Point';
 
 import Overlay from 'ol/Overlay';
 import {
@@ -183,6 +185,7 @@ export default defineComponent({
 
         // 用户点击"开始绘制"按钮后的矢量图层源(source)
         const drawingSource = new VectorSource();
+        const locateSource = new VectorSource();
 
         // 加载记录用户绘制roi后的面积存储
         const formStore = currentDrawingRoiArea();
@@ -192,6 +195,53 @@ export default defineComponent({
 
         // 左下角的图层按钮，点击弹开图层选项
         const layerToggleShown = ref(false);
+        const locateLongitude = ref('');
+        const locateLatitude = ref('');
+        const locateError = ref('');
+
+        const parseCoordinate = (value: string, min: number, max: number, label: string): number | null => {
+            const trimmed = value.trim();
+            if (!trimmed) {
+                locateError.value = `${label}不能为空`;
+                return null;
+            }
+            const parsed = Number(trimmed);
+            if (!Number.isFinite(parsed)) {
+                locateError.value = `${label}必须是数字`;
+                return null;
+            }
+            if (parsed < min || parsed > max) {
+                locateError.value = `${label}范围应为 ${min} 到 ${max}`;
+                return null;
+            }
+            return parsed;
+        };
+
+        const locateToCoordinate = () => {
+            if (!map.value) {
+                locateError.value = '地图尚未加载完成';
+                return;
+            }
+            const lon = parseCoordinate(locateLongitude.value, -180, 180, '经度');
+            if (lon === null) return;
+            const lat = parseCoordinate(locateLatitude.value, -90, 90, '纬度');
+            if (lat === null) return;
+            locateError.value = '';
+
+            const coordinate = fromLonLat([lon, lat]);
+            locateSource.clear();
+            locateSource.addFeature(new Feature({
+                geometry: new Point(coordinate)
+            }));
+
+            const view = map.value.getView?.();
+            const currentZoom = view?.getZoom?.() ?? defaultZoom;
+            view?.animate({
+                center: coordinate,
+                zoom: Math.max(currentZoom, 12),
+                duration: 500
+            });
+        };
 
         const toggleLayer = (layerIndex: number) => {
             selectedBaseLayerIndex.value = layerIndex;
@@ -510,7 +560,24 @@ export default defineComponent({
                     }),
                 }),
             });
+            const locateLayer = new VectorLayer({
+                source: locateSource,
+                style: new Style({
+                    image: new CircleStyle({
+                        radius: 7,
+                        fill: new Fill({
+                            color: 'rgba(230, 57, 70, 0.95)'
+                        }),
+                        stroke: new Stroke({
+                            color: '#ffffff',
+                            width: 2
+                        })
+                    })
+                }),
+                zIndex: 30
+            });
             map.value.addLayer(drawingLayer);
+            map.value.addLayer(locateLayer);
 
             // 缩放由 BaseControl -> mapHub 统一处理，避免重复触发造成双倍缩放
 
@@ -589,6 +656,10 @@ export default defineComponent({
             osmButton,
             bingmapsButton,
             esriButton,
+            locateLongitude,
+            locateLatitude,
+            locateError,
+            locateToCoordinate
         };
     },
     components: {
@@ -662,6 +733,32 @@ export default defineComponent({
                 <MapIcon size="30" />
             </v-btn>
         </v-btn-toggle>
+        <v-card class="coordinate-locate-panel pa-3">
+            <div class="text-subtitle-2 mb-2">经纬度定位</div>
+            <v-text-field
+                v-model="locateLongitude"
+                density="compact"
+                variant="outlined"
+                label="经度"
+                placeholder="如 116.397"
+                hide-details
+                @keyup.enter="locateToCoordinate"
+            />
+            <v-text-field
+                v-model="locateLatitude"
+                density="compact"
+                variant="outlined"
+                label="纬度"
+                placeholder="如 39.908"
+                hide-details
+                class="mt-2"
+                @keyup.enter="locateToCoordinate"
+            />
+            <div v-if="locateError" class="text-error text-caption mt-2">
+                {{ locateError }}
+            </div>
+            <v-btn class="mt-3" color="primary" block @click="locateToCoordinate">定位到坐标</v-btn>
+        </v-card>
     </div>
 </template>
 
@@ -700,6 +797,14 @@ export default defineComponent({
     height: calc(100vh - 110px);
     position: relative;
     overflow: visible; // 确保子元素可见
+}
+
+.coordinate-locate-panel {
+    position: absolute;
+    top: 65px;
+    right: 16px;
+    z-index: 1000;
+    width: min(280px, calc(100% - 32px));
 }
 </style>
 
