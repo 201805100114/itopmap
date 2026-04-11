@@ -18,45 +18,64 @@ import TawkMessengerVue from '@tawk.to/tawk-messenger-vue-3';
 import axios from '@/utils/axios';
 import { setGeoserverAdminUrl, setGeoserverBaseUrl } from '@/utils/geobackend/geoserver';
 import { initGlobalMapHub } from '@/utils/mapHub';
-import "vue3-openlayers/vue3-openlayers.css";
-import OpenLayersMap, {
-  type Vue3OpenlayersGlobalOptions,
-} from "vue3-openlayers";
-import {Interactions} from 'vue3-openlayers'
-const TawkMessenger = TawkMessengerVue as any;
+import 'vue3-openlayers/vue3-openlayers.css';
+import OpenLayersMap, { type Vue3OpenlayersGlobalOptions } from 'vue3-openlayers';
+import { Interactions } from 'vue3-openlayers';
 
-// 创建 i18n 实例，配置国际化选项
-const i18n = createI18n({
-  legacy: false,
-  locale: 'zh', // 默认语言
-  messages: messages, // 消息文件
-  silentTranslationWarn: true, // 关闭翻译警告
-  silentFallbackWarn: true // 关闭回退警告
-});
-
-const app = createApp(App)
-
-// 初始化全局地图总线（挂在 window 上）
-initGlobalMapHub();
-
-// 编辑器组件
-import VMdPreview from "@kangc/v-md-editor/lib/preview";
+import VMdPreview from '@kangc/v-md-editor/lib/preview';
 import '@kangc/v-md-editor/lib/style/preview.css';
-import githubTheme from "@kangc/v-md-editor/lib/theme/github";
+import githubTheme from '@kangc/v-md-editor/lib/theme/github';
 import '@kangc/v-md-editor/lib/theme/style/github.css';
 import hljs from 'highlight.js';
 
-VMdPreview.use(githubTheme, {
-  Hljs: hljs,
+const TawkMessenger = TawkMessengerVue as any;
+
+type BootWindow = Window & {
+  __APP_BOOT_PROGRESS__?: (value: number) => void;
+  __APP_BOOT_DONE__?: () => void;
+};
+
+const bootWindow = window as BootWindow;
+
+const setBootProgress = (value: number) => {
+  if (typeof bootWindow.__APP_BOOT_PROGRESS__ === 'function') {
+    bootWindow.__APP_BOOT_PROGRESS__(value);
+  }
+};
+
+const finishBootProgress = () => {
+  if (typeof bootWindow.__APP_BOOT_DONE__ === 'function') {
+    bootWindow.__APP_BOOT_DONE__();
+  }
+};
+
+setBootProgress(10);
+
+const i18n = createI18n({
+  legacy: false,
+  locale: 'zh',
+  messages: messages,
+  silentTranslationWarn: true,
+  silentFallbackWarn: true
 });
 
-// 配置Tawk
+const app = createApp(App);
+setBootProgress(24);
+
+initGlobalMapHub();
+setBootProgress(32);
+
+VMdPreview.use(githubTheme, {
+  Hljs: hljs
+});
+setBootProgress(44);
+
 app.use(TawkMessenger, {
   propertyId: '6401f3224247f20fefe3c6bb',
   widgetId: '1gqjprga3'
 });
+setBootProgress(52);
 
-// Enable mock only when explicitly requested.
 if (import.meta.env.VITE_ENABLE_MOCK === 'true') {
   import('./_mockApis');
   fakeBackend();
@@ -77,7 +96,9 @@ async function initGeoserverConfig() {
   }
 }
 
-void initGeoserverConfig();
+void initGeoserverConfig().finally(() => {
+  setBootProgress(78);
+});
 
 app.use(router);
 app.use(VMdPreview);
@@ -87,20 +108,25 @@ app.use(createPinia());
 app.use(VCalendar, {});
 app.use(print);
 app.use(VueRecaptcha, {
-  siteKey: '6LdzqbcaAAAAALrGEZWGEZWQHIHUhzJZc8O-KSTdTTh_', // reCAPTCHA 站点密钥
-  alterDomain: false // 默认: false
+  siteKey: '6LdzqbcaAAAAALrGEZWGEZWQHIHUhzJZc8O-KSTdTTh_',
+  alterDomain: false
 });
 app.use(i18n);
 app.use(Maska);
 app.use(VueApexCharts);
 app.use(vuetify);
+setBootProgress(86);
 
 const options: Vue3OpenlayersGlobalOptions = {
-  debug: true,
+  debug: true
 };
-app.use(OpenLayersMap , options);
-app.use(Interactions); 
+app.use(OpenLayersMap, options);
+app.use(Interactions);
+setBootProgress(94);
 
 app.mount('#app');
+requestAnimationFrame(() => {
+  window.setTimeout(() => finishBootProgress(), 80);
+});
 
 export default i18n;
