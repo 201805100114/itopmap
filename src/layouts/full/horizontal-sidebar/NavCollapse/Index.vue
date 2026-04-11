@@ -1,6 +1,7 @@
 <script setup>
 import NavItem from '../NavItem/Index.vue';
 import Icon from '../../vertical-sidebar/Icon.vue';
+import { ChevronRightIcon } from 'vue-tabler-icons';
 
 const props = defineProps({ item: Object, level: Number });
 </script>

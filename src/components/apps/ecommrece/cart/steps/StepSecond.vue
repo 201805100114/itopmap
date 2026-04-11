@@ -5,6 +5,7 @@ import AddAddress from './AddAddress.vue';
 import { useEcomStore } from '@/stores/apps/eCommerce/eCommerce';
 import OrderSummary from './OrderSummary.vue';
 import { useI18n } from 'vue-i18n';
+import { PlusIcon, UserIcon } from 'vue-tabler-icons';
 
 const { t } = useI18n();
 

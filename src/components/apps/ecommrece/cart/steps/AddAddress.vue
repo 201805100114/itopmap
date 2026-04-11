@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Form } from 'vee-validate';
+import { XIcon } from 'vue-tabler-icons';
 
 const props = defineProps({
   dialog: Boolean

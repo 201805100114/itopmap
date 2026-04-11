@@ -10,7 +10,7 @@ import SecurityTab from './SecurityTab.vue';
 import NoticeTab from './NoticeTab.vue';
 
 // icons
-// import { UserCircleIcon, FileDescriptionIcon, IdIcon, LockIcon, MailIcon } from "vue-tabler-icons";
+import { CreditCardIcon, FileDescriptionIcon, KeyIcon, UserIcon } from 'vue-tabler-icons';
 
 // theme breadcrumb
 const page = ref({ title: 'Profile 02' });

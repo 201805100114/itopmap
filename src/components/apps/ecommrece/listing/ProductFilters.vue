@@ -2,6 +2,7 @@
 import { ref, shallowRef } from 'vue';
 import ColorsOptions from './colorsOption';
 import { useEcomStore } from '@/stores/apps/eCommerce/eCommerce';
+import { CheckIcon } from 'vue-tabler-icons';
 
 const panel = shallowRef([0, 1, 2, 3, 4]);
 const priceSort = [

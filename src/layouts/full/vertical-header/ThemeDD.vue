@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref ,} from 'vue';
 import { useCustomizerStore } from '@/stores/customizer';
+import { ChecksIcon } from 'vue-tabler-icons';
 
 const customizer = useCustomizerStore();
 

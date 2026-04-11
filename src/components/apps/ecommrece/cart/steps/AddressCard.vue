@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { PencilIcon, TrashIcon } from 'vue-tabler-icons';
+
 const props = defineProps({
   name: String,
   destination: String,

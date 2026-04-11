@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { XIcon } from 'vue-tabler-icons';
 
 const textbank = ref('');
 const textcno = ref('');

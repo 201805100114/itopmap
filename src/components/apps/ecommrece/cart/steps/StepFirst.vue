@@ -5,6 +5,7 @@ import CartEmpty from '../CartEmpty.vue';
 import OrderSummaryVue from './OrderSummary.vue';
 import { userApi } from '@/api';
 import axios from '@/utils/axios';
+import { MinusIcon, PlusIcon, TrashIcon } from 'vue-tabler-icons';
 
 const store = useEcomStore();
 const getCart = computed(() => {
