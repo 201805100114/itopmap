@@ -663,7 +663,16 @@ export default defineComponent({
         };
     },
     components: {
-        OpenlayerMap
+        OpenlayerMap,
+        EditCircleIcon,
+        ArrowBackUpIcon,
+        TrashIcon,
+        ZoomInIcon,
+        ZoomOutIcon,
+        LayersIntersectIcon,
+        BrandBingIcon,
+        WorldIcon,
+        MapIcon
     },
     emits: ['mapInitialized'],
 });

@@ -83,12 +83,21 @@ const resolveProductDisplayName = (item) => {
   return translated !== rawName ? translated : rawName;
 };
 
+const resolveProductDescription = (item) => {
+  const rawDescription = (item && item.description) || '';
+  if (!rawDescription) return '';
+
+  const translated = t(rawDescription);
+  return translated !== rawDescription ? translated : rawDescription;
+};
+
 const openEdit = (item) => {
   isEdit.value = true;
   form.value = {
     ...item,
     name: item?.name || '',
-    displayName: resolveProductDisplayName(item)
+    displayName: resolveProductDisplayName(item),
+    description: resolveProductDescription(item)
   };
   dialog.value = true;
 };
@@ -104,10 +113,15 @@ const submit = async () => {
   const rawNameTranslated = rawName ? t(rawName) : '';
   const isRawNameI18nKey = !!rawName && rawNameTranslated !== rawName;
   const displayUnchangedFromI18n = isRawNameI18nKey && displayName === rawNameTranslated;
+  const rawDescription = (isEdit.value ? products.value.find((p) => p.id === form.value.id)?.description : '') || '';
+  const rawDescriptionTranslated = rawDescription ? t(rawDescription) : '';
+  const isRawDescriptionI18nKey = !!rawDescription && rawDescriptionTranslated !== rawDescription;
+  const inputDescription = (form.value.description || '').trim();
+  const descriptionUnchangedFromI18n = isRawDescriptionI18nKey && inputDescription === rawDescriptionTranslated;
 
   const payload = {
     name: displayUnchangedFromI18n ? rawName : displayName,
-    description: form.value.description || '',
+    description: descriptionUnchangedFromI18n ? rawDescription : (form.value.description || ''),
     salePrice: toNumber(form.value.salePrice),
     offerPrice: toNumber(form.value.offerPrice),
     rating: toNumber(form.value.rating),

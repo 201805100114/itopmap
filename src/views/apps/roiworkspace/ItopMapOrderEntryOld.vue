@@ -262,7 +262,10 @@ export default defineComponent({
         };
     },
     components: {
-        RoiDrawer
+        RoiDrawer,
+        ToggleLeftIcon,
+        ToggleRightIcon,
+        ShoppingCartIcon
     },
 });
 </script>

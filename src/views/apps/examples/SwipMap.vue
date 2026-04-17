@@ -273,6 +273,10 @@ export default defineComponent({
             handleZoomOut
         };
     },
+    components: {
+        ZoomInIcon,
+        ZoomOutIcon
+    }
 });
 </script>
 
