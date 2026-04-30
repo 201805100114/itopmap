@@ -40,6 +40,7 @@ import {
 } from 'lodash-es';
 import { useMapLayout } from '@/utils/mapLayout';
 import { ZoomInIcon, ZoomOutIcon } from 'vue-tabler-icons';
+import CoordinateLocatePanel from '@/bcomponents/map/CoordinateLocatePanel.vue';
 
 export default defineComponent({
     name: "SwipMap",
@@ -52,10 +53,11 @@ export default defineComponent({
     setup(props) {
         const mapContainer = ref<HTMLDivElement | null>(null);
         const mapContain = ref<ButtonValue | null>(null);
+        const locateMap = ref<any | null>(null);
         const { clientHeight, watchLayout } = useMapLayout();
 
         const debouncedRender = debounce(() => {
-            map?.render();
+            locateMap.value?.render?.();
         }, 50);
 
         let swipeRaf = 0;
@@ -63,7 +65,7 @@ export default defineComponent({
             if (swipeRaf) return;
             swipeRaf = requestAnimationFrame(() => {
                 swipeRaf = 0;
-                map?.render();
+                locateMap.value?.render?.();
             });
         };
 
@@ -84,13 +86,13 @@ export default defineComponent({
             const now = Date.now();
             if (now - lastUpdate > 30) { // 限制30ms更新一次
                 lastUpdate = now;
-                map?.render();
+                locateMap.value?.render?.();
             }
             debouncedRender(); // 确保最后一次更新
         };
 
         const handleZoomIn = () => {
-            const view = map?.getView?.();
+            const view = locateMap.value?.getView?.();
             const currentZoom = view?.getZoom?.();
             if (currentZoom !== undefined) {
                 view?.animate({ zoom: currentZoom + 1, duration: 300 });
@@ -98,7 +100,7 @@ export default defineComponent({
         };
 
         const handleZoomOut = () => {
-            const view = map?.getView?.();
+            const view = locateMap.value?.getView?.();
             const currentZoom = view?.getZoom?.();
             if (currentZoom !== undefined) {
                 view?.animate({ zoom: currentZoom - 1, duration: 300 });
@@ -153,6 +155,7 @@ export default defineComponent({
                 map.setTarget(null);
                 map.dispose();
                 map = null;
+                locateMap.value = null;
             }
             try {
                 const mapInfo = await getMapInfo(props.mapIdentifiers);
@@ -203,6 +206,7 @@ export default defineComponent({
                             maxZoom: maxZoom,
                         }),
                     });
+                    locateMap.value = map;
                     // 实现滑块滑动地图更新的效果
                     rightLayer.on("prerender", (event) => {
                         const ctx: any = event.context;
@@ -238,16 +242,19 @@ export default defineComponent({
         onMounted(async () => {
             await setMap();
             stopLayoutWatch = watchLayout(() => {
-                if (map) {
-                    map.updateSize();
+                if (locateMap.value) {
+                    locateMap.value.updateSize();
                     debouncedRender();
                 }
             });
         });
         onUnmounted(() => {
-            map.setTarget(null);
-            map.dispose();
-            map = null;
+            if (map) {
+                map.setTarget(null);
+                map.dispose();
+                map = null;
+            }
+            locateMap.value = null;
             if (stopLayoutWatch) {
                 stopLayoutWatch();
                 stopLayoutWatch = null;
@@ -259,12 +266,13 @@ export default defineComponent({
         // layout changes are handled by useMapLayout
 
         const renderMap = () => {
-            map.value?.render()
+            locateMap.value?.render?.();
         }
         return {
             mapContainer,
             swipeValue,
             mapContain,
+            locateMap,
             swipeListener: optimizedSwipeListener,
             handleSwipeChange,
             clientHeight,
@@ -274,6 +282,7 @@ export default defineComponent({
         };
     },
     components: {
+        CoordinateLocatePanel,
         ZoomInIcon,
         ZoomOutIcon
     }
@@ -298,6 +307,7 @@ export default defineComponent({
     </v-row>
     <div class="example-map-wrapper" :style="{ height: `${clientHeight}px` }">
         <v-card ref="mapContain" width="100%" :height="clientHeight" class="example-map"></v-card>
+        <CoordinateLocatePanel :map-instance="locateMap" desktop-top="16px" mobile-top="16px" />
         <v-sheet class="example-zoom-controls d-flex flex-column gap-2" color="rgba(0,0,0,0)">
             <v-btn class="text-secondary" color="lightsecondary" rounded="sm" variant="flat" size="middle"
                 @click="handleZoomIn">
@@ -342,6 +352,65 @@ export default defineComponent({
     height: calc(100vh - 120px);
     display: flex;
     flex-direction: column;
+}
+
+.example-loader {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(246, 248, 251, 0.92);
+    backdrop-filter: blur(2px);
+}
+
+.example-loader__card {
+    width: min(420px, calc(100% - 48px));
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 12px 32px rgba(35, 56, 88, 0.15);
+}
+
+.example-loader__title {
+    margin: 0 0 10px;
+    color: #233858;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.example-loader__track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: #e6edf8;
+    overflow: hidden;
+}
+
+.example-loader__bar {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2c7be5 0%, #1ea7fd 100%);
+    transition: width 0.18s ease;
+}
+
+.example-loader__meta {
+    margin-top: 8px;
+    text-align: right;
+    color: #4f6482;
+    font-size: 12px;
+}
+
+.example-loader-fade-enter-active,
+.example-loader-fade-leave-active {
+    transition: opacity 0.35s ease;
+}
+
+.example-loader-fade-enter-from,
+.example-loader-fade-leave-to {
+    opacity: 0;
 }
 </style>
 
