@@ -187,6 +187,12 @@ const sidebarItem: menu[] = [
         icon: CircleIcon,
         to: '/admin/articles',
         adminOnly: true
+      },
+      {
+        title: 'API Key Management',
+        icon: CircleIcon,
+        to: '/admin/api-keys',
+        adminOnly: true
       }
     ]
   },

@@ -2,9 +2,14 @@
   "Dashboard": "Tabloul de bord",
   "Default": "Mod implicit",
   "Analytics": "Analize",
-
   "Widget": "Widget",
   "Statistics": "Statistici",
   "Data": "Date",
-  "Chart": "Diagramă"
+  "Chart": "Diagramă",
+  "API Key Management": "Gestionare chei API",
+  "MapTiler API Key": "Cheie API MapTiler",
+  "Bing Maps API Key": "Cheie API Bing Maps",
+  "Save": "Salvare",
+  "Save Success": "Salvat cu succes",
+  "Save Failed": "Salvare eșuată"
 }

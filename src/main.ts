@@ -18,6 +18,7 @@ import TawkMessengerVue from '@tawk.to/tawk-messenger-vue-3';
 import axios from '@/utils/axios';
 import { setGeoserverAdminUrl, setGeoserverBaseUrl } from '@/utils/geobackend/geoserver';
 import { initGlobalMapHub } from '@/utils/mapHub';
+import { fetchApiKeys } from '@/utils/mapApiKeys';
 import 'vue3-openlayers/vue3-openlayers.css';
 import OpenLayersMap, { type Vue3OpenlayersGlobalOptions } from 'vue3-openlayers';
 import { Interactions } from 'vue3-openlayers';
@@ -96,7 +97,7 @@ async function initGeoserverConfig() {
   }
 }
 
-void initGeoserverConfig().finally(() => {
+void Promise.all([initGeoserverConfig(), fetchApiKeys()]).finally(() => {
   setBootProgress(78);
 });
 

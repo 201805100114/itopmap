@@ -123,6 +123,12 @@ const MainRoutes = {
       path: '/admin/articles',
       component: () => import('@/views/apps/admin/AdminArticles.vue'),
       meta: { requiresAdmin: true }
+    },
+    {
+      name: 'Admin API Keys',
+      path: '/admin/api-keys',
+      component: () => import('@/views/apps/admin/AdminApiKeys.vue'),
+      meta: { requiresAdmin: true }
     }
   ]
 };

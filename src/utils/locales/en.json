@@ -327,5 +327,11 @@
   "Date": "Date",
   "Status": "Status",
   "ArticleHome": "ArticleHome",
-  "Cancel": "Cancel"
+  "Cancel": "Cancel",
+  "API Key Management": "API Key Management",
+  "API Key Config Description": "Admins can configure the MapTiler and Bing Maps API keys here. When keys expire, update them without redeploying.",
+  "MapTiler API Key": "MapTiler API Key",
+  "MapTiler API Key Hint": "Used for the default OSM base layer tiles.",
+  "Bing Maps API Key": "Bing Maps API Key",
+  "Bing Maps API Key Hint": "Used for the Bing Maps base layer."
 }

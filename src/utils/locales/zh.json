@@ -329,5 +329,11 @@
   "Date": "日期",
   "Status": "状态",
   "ArticleHome": "主页",
-  "Cancel": "取消"
+  "Cancel": "取消",
+  "API Key Management": "API Key 管理",
+  "API Key Config Description": "管理员可以在这里配置 MapTiler 和 Bing Maps 的 API Key。Key 过期后无需重新部署即可更新。",
+  "MapTiler API Key": "MapTiler API Key",
+  "MapTiler API Key Hint": "用于默认 OSM 底图瓦片服务。",
+  "Bing Maps API Key": "Bing Maps API Key",
+  "Bing Maps API Key Hint": "用于 Bing Maps 底图服务。"
 }

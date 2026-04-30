@@ -324,5 +324,11 @@
   "Date": "Date",
   "Status": "Statut",
   "ArticleHome": "Page d'accueil des articles",
-  "Cancel": "Annuler"
+  "Cancel": "Annuler",
+  "API Key Management": "Gestion des clés API",
+  "API Key Config Description": "Les administrateurs peuvent configurer ici les clés API MapTiler et Bing Maps. Lorsque les clés expirent, mettez-les à jour sans redéployer.",
+  "MapTiler API Key": "Clé API MapTiler",
+  "MapTiler API Key Hint": "Utilisée pour les tuiles de la couche de base OSM par défaut.",
+  "Bing Maps API Key": "Clé API Bing Maps",
+  "Bing Maps API Key Hint": "Utilisée pour la couche de base Bing Maps."
 }
