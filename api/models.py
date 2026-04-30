@@ -194,6 +194,19 @@ class User(db.Model):
             'bankName': self.bank_name or '',
             'bankAccount': self.bank_account or ''
         }
+class ApiKeyConfig(db.Model):
+    __tablename__ = 'api_key_configs'
+    id = db.Column(db.Integer, primary_key=True)
+    maptiler_key = db.Column(db.String(255), nullable=True)
+    bing_key = db.Column(db.String(255), nullable=True)
+
+    def to_dict(self):
+        return {
+            'maptilerKey': self.maptiler_key or '',
+            'bingKey': self.bing_key or ''
+        }
+
+
 class Address(db.Model):
     __tablename__ = 'addresses'
     id = db.Column(db.Integer, primary_key=True)

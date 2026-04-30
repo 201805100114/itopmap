@@ -18,6 +18,7 @@ from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
+from werkzeug.exceptions import RequestEntityTooLarge
 from config import Config
 import os
 import json
@@ -29,6 +30,14 @@ jwt = JWTManager()
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+
+    @app.errorhandler(RequestEntityTooLarge)
+    def handle_request_too_large(_error):
+        return jsonify({
+            'status': 'error',
+            'message': 'Uploaded file is too large',
+            'limit': app.config.get('RESULT_ZIP_MAX_SIZE')
+        }), 413
 
     upload_root = os.path.abspath(os.path.join(os.path.dirname(__file__), 'uploads'))
     app.config['UPLOAD_FOLDER'] = upload_root
@@ -50,7 +59,7 @@ def create_app():
     def missing_token_callback(error):
         return jsonify({'status': 'error', 'message': 'Missing token'}), 401
 
-    from api.models import User, Order, Articles, Product, Address, MapSource, GeoserverConfig
+    from api.models import User, Order, Articles, Product, Address, MapSource, GeoserverConfig, ApiKeyConfig
     with app.app_context():
         db.create_all()
         db.session.execute(text(
@@ -414,6 +423,30 @@ def create_app():
 
         if GeoserverConfig.query.count() == 0:
             demo = GeoserverConfig(base_url='http://localhost/geoserver', workspace='', admin_url='http://localhost/geoserver/web/')
+            db.session.add(demo)
+            db.session.commit()
+
+        db.session.execute(text(
+            "CREATE TABLE IF NOT EXISTS api_key_configs ("
+            "id INTEGER PRIMARY KEY, "
+            "maptiler_key TEXT, "
+            "bing_key TEXT"
+            ")"
+        ))
+        apikey_cols = {row[1] for row in db.session.execute(text("PRAGMA table_info(api_key_configs)"))}
+        apikey_alter_map = {
+            'maptiler_key': 'TEXT',
+            'bing_key': 'TEXT',
+        }
+        for name, col_type in apikey_alter_map.items():
+            if name not in apikey_cols:
+                db.session.execute(text(f"ALTER TABLE api_key_configs ADD COLUMN {name} {col_type}"))
+
+        if ApiKeyConfig.query.count() == 0:
+            demo = ApiKeyConfig(
+                maptiler_key='Cu3bL37pjXVABGgRSQIg',
+                bing_key='Ap6C9v07RcZwF0c2xvFpgd6XPXzy6Azh_xLIGzzC-u7thP3C7vuRKB0-rNNXN_4M'
+            )
             db.session.add(demo)
             db.session.commit()
 

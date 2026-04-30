@@ -7,6 +7,7 @@ from .article import ArticleAPI, ArticlesList, ArticleView, ArticleRate
 from .login import Login, Logout, Me
 from .mapsources import MapSources
 from .geoserver import GeoserverConfigAPI
+from .apikeys import ApiKeyConfigAPI
 from .admin import AdminOrders, AdminOrderDetail, AdminOrderResultZip, AdminProducts, AdminProductDetail, AdminArticles, AdminArticleDetail
 from .orders import Orders, OrderResultZip
 from .billing import Billing
@@ -24,6 +25,7 @@ api.add_resource(Logout, '/api/logout')
 api.add_resource(Me, '/api/me')
 api.add_resource(MapSources, '/api/map-sources')
 api.add_resource(GeoserverConfigAPI, '/api/geoserver-config')
+api.add_resource(ApiKeyConfigAPI, '/api/api-key-config')
 api.add_resource(Orders, '/api/orders')
 api.add_resource(OrderResultZip, '/api/orders/<int:order_id>/result-zip')
 api.add_resource(AdminOrders, '/api/admin/orders')
