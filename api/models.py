@@ -79,6 +79,7 @@ class Product(db.Model):
     is_stock = db.Column(db.Integer, nullable=True)
     qty = db.Column(db.Integer, nullable=True)
     inventory = db.Column(db.String(64), nullable=True)
+    product_type = db.Column(db.String(32), default='standard')
 
     def to_dict(self):
         colors = []
@@ -106,7 +107,8 @@ class Product(db.Model):
             'created': self.created or '',
             'isStock': bool(self.is_stock) if self.is_stock is not None else None,
             'qty': self.qty,
-            'inventory': self.inventory or ''
+            'inventory': self.inventory or '',
+            'type': self.product_type or 'standard'
         }
 
 class MapSource(db.Model):

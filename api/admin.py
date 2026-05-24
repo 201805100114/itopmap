@@ -81,6 +81,20 @@ class AdminOrderResultZip(Resource):
         if ext != '.zip':
             return jsonify({'status': 'error', 'message': 'Only zip files are allowed'}), 400
 
+        max_size = int(current_app.config.get('RESULT_ZIP_MAX_SIZE') or 200 * 1024 * 1024)
+        try:
+            current_pos = file.stream.tell()
+            file.stream.seek(0, os.SEEK_END)
+            file_size = file.stream.tell()
+            file.stream.seek(current_pos, os.SEEK_SET)
+        except Exception:
+            file_size = None
+        if file_size is not None and file_size > max_size:
+            return jsonify({
+                'status': 'error',
+                'message': f'Zip file too large (max {max_size // (1024 * 1024)}MB)'
+            }), 413
+
         upload_root = current_app.config.get('UPLOAD_FOLDER')
         if not upload_root:
             return jsonify({'status': 'error', 'message': 'Upload folder not configured'}), 500
@@ -102,6 +116,8 @@ class AdminOrderResultZip(Resource):
 
         order.result_zip_path = f"order_results/{stored_name}"
         order.result_zip_name = file.filename
+        if order.status != 'completed':
+            order.status = 'completed'
         db.session.commit()
 
         payload = order.to_dict()
@@ -144,7 +160,7 @@ class AdminOrderResultZip(Resource):
         new_status = (data.get('status') or '').strip()
         allowed = {'submitted', 'processing', 'completed', 'cancelled'}
         if new_status not in allowed:
-            return jsonify({'status': 'error', 'message': 'Invalid status'}), 400
+            return {'status': 'error', 'message': 'Invalid status'}, 400
         order.status = new_status
         db.session.commit()
         payload = order.to_dict()
@@ -224,6 +240,9 @@ def _apply_product_payload(product: Product, payload: dict) -> None:
         product.qty = _parse_int(payload.get('qty'))
     if 'inventory' in payload:
         product.inventory = payload.get('inventory') or ''
+    if 'type' in payload:
+        raw_type = (payload.get('type') or '').strip()
+        product.product_type = raw_type if raw_type in ('standard', 'professional') else 'standard'
 
 
 def _apply_article_payload(article: Articles, payload: dict) -> None:
