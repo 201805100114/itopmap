@@ -41,6 +41,7 @@ const products: Products[] = [
     isStock: true,
     qty: 1,
     inventory: '957+',
+    type: 'professional',
   },
   {
     id: 2,
@@ -61,7 +62,8 @@ const products: Products[] = [
     created: sub(new Date(), { days: 10, hours: 8, minutes: 69 }),
     isStock: false,
     qty: 1,
-    inventory: '957+'
+    inventory: '957+',
+    type: 'standard',
   },
   {
     id: 3,
@@ -82,7 +84,8 @@ const products: Products[] = [
     isStock: true,
     qty: 1,
     inventory: '957+',
-    state:'Available for Purchase'
+    state:'Available for Purchase',
+    type: 'standard',
   },
   {
     id: 4,
@@ -104,7 +107,8 @@ const products: Products[] = [
     isStock: false,
     qty: 1,
     inventory: '957+',
-    state:'Available for Purchase'
+    state:'Available for Purchase',
+    type: 'standard',
   },
   {
     id: 5,
@@ -127,7 +131,8 @@ const products: Products[] = [
     isStock: true,
     qty: 1,
     inventory: '957+',
-    state:'Available for Purchase'
+    state:'Available for Purchase',
+    type: 'standard',
   },
   {
     id: 6,
@@ -149,7 +154,8 @@ const products: Products[] = [
     isStock: true,
     qty: 1,
     inventory: '957+',
-    state:'Available for Purchase'
+    state:'Available for Purchase',
+    type: 'standard',
   },
   {
     id: 7,
@@ -171,7 +177,8 @@ const products: Products[] = [
     isStock: false,
     qty: 1,
     inventory: '957+',
-    state:'Available for Purchase'
+    state:'Available for Purchase',
+    type: 'standard',
   },
   {
     id: 8,
@@ -193,7 +200,8 @@ const products: Products[] = [
     isStock: true,
     qty: 1,
     inventory: '999+',
-    state:'Available for Purchase'
+    state:'Available for Purchase',
+    type: 'standard',
   }
 ];
 

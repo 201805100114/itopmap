@@ -335,5 +335,9 @@
   "MapTiler API Key": "MapTiler API Key",
   "MapTiler API Key Hint": "用于默认 OSM 底图瓦片服务。",
   "Bing Maps API Key": "Bing Maps API Key",
-  "Bing Maps API Key Hint": "用于 Bing Maps 底图服务。"
+  "Bing Maps API Key Hint": "用于 Bing Maps 底图服务。",
+  "Product Type": "产品类型",
+  "Professional": "专业版",
+  "Standard": "标准版",
+  "Type": "类型"
 }

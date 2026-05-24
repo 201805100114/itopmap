@@ -11,5 +11,9 @@
   "Bing Maps API Key": "Cheie API Bing Maps",
   "Save": "Salvare",
   "Save Success": "Salvat cu succes",
-  "Save Failed": "Salvare eșuată"
+  "Save Failed": "Salvare eșuată",
+  "Product Type": "Tip produs",
+  "Professional": "Profesional",
+  "Standard": "Standard",
+  "Type": "Tip"
 }

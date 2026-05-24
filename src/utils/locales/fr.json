@@ -330,5 +330,9 @@
   "MapTiler API Key": "Clé API MapTiler",
   "MapTiler API Key Hint": "Utilisée pour les tuiles de la couche de base OSM par défaut.",
   "Bing Maps API Key": "Clé API Bing Maps",
-  "Bing Maps API Key Hint": "Utilisée pour la couche de base Bing Maps."
+  "Bing Maps API Key Hint": "Utilisée pour la couche de base Bing Maps.",
+  "Product Type": "Type de produit",
+  "Professional": "Professionnel",
+  "Standard": "Standard",
+  "Type": "Type"
 }

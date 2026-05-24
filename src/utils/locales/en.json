@@ -333,5 +333,9 @@
   "MapTiler API Key": "MapTiler API Key",
   "MapTiler API Key Hint": "Used for the default OSM base layer tiles.",
   "Bing Maps API Key": "Bing Maps API Key",
-  "Bing Maps API Key Hint": "Used for the Bing Maps base layer."
+  "Bing Maps API Key Hint": "Used for the Bing Maps base layer.",
+  "Product Type": "Product Type",
+  "Professional": "Professional",
+  "Standard": "Standard",
+  "Type": "Type"
 }

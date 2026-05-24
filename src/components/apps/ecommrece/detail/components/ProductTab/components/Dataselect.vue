@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref, watch } from 'vue';
+import { ref, watch, computed } from 'vue';
 import 'v-calendar/dist/style.css';
 import UiParentCard from '@/components/shared/UiParentCard.vue';
 import { useI18n } from 'vue-i18n';
@@ -10,6 +10,11 @@ import {
     attentionMechanisms,
     cnnBasedModels
 } from '@/_mockApis/ecommerce/model-select';
+
+const props = defineProps<{
+    productType?: string;
+}>();
+
 const Store = useEcomStore();
 const { t } = useI18n();
 
@@ -22,7 +27,19 @@ const selectedAttentionMechanisms = ref(null);
 const selectedCnnBasedModels = ref(null);
 const additionalRequirement = ref('');
 
+const isProfessional = computed(() => props.productType === 'professional');
+
+watch(isProfessional, (val) => {
+    if (!val) {
+        Store.ModelFormValidation(true);
+    }
+}, { immediate: true });
+
 const validateForm = () => {
+    if (!isProfessional.value) {
+        Store.ModelFormValidation(true);
+        return;
+    }
     const selections = [
         selectedAttentionMechanisms.value,
         selectedCnnBasedModels.value,
@@ -64,7 +81,7 @@ validateForm();
 
 <template>
     <v-row>
-        <v-col cols="12">
+        <v-col cols="12" v-if="isProfessional">
             <UiParentCard :title="t('Select Model')">
                 <v-row>
                     <v-col cols="12" lg="6">

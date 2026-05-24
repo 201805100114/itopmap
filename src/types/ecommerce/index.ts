@@ -23,6 +23,7 @@ export type Products = {
   qty?: number;
   inventory: string;
   markdownPath:string;
+  type?: string;
 };
 
 // checkout-cart billing address

@@ -1,10 +1,20 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
+import { useRoute } from 'vue-router';
 import Dataselect from './components/Dataselect.vue';
 import ROIDetail from './components/ROIDetail.vue';
 import ProductDesc from './components/ProductDesc.vue'
+import { useEcomStore } from '@/stores/apps/eCommerce/eCommerce';
 
 const tab = ref(null);
+const route = useRoute();
+const store = useEcomStore();
+
+const productType = computed(() => {
+  const productId = Number(route.params.id);
+  const product = store.products.find((p: any) => p.id === productId);
+  return product?.type || 'standard';
+});
 </script>
 
 <template>
@@ -19,7 +29,7 @@ const tab = ref(null);
       </v-window-item>
       <v-window-item value="two">
         <ROIDetail />
-        <Dataselect />
+        <Dataselect :product-type="productType" />
       </v-window-item>
     </v-window>
   </div>

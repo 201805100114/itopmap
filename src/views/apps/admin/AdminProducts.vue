@@ -22,7 +22,8 @@ const form = ref({
   image: '',
   state: '',
   categories: '',
-  markdownPath: ''
+  markdownPath: '',
+  type: 'standard'
 });
 
 const snackbar = ref(false);
@@ -67,7 +68,8 @@ const openCreate = () => {
     image: '',
     state: '',
     categories: '',
-    markdownPath: ''
+    markdownPath: '',
+    type: 'standard'
   };
   dialog.value = true;
 };
@@ -129,7 +131,8 @@ const submit = async () => {
     image: form.value.image || '',
     state: form.value.state || '',
     categories: form.value.categories || '',
-    markdownPath: form.value.markdownPath || ''
+    markdownPath: form.value.markdownPath || '',
+    type: form.value.type || 'standard'
   };
   try {
     if (isEdit.value) {
@@ -166,6 +169,7 @@ onMounted(loadProducts);
       <thead>
         <tr>
           <th>{{ $t('Product Name') }}</th>
+          <th>{{ $t('Type') }}</th>
           <th>{{ $t('Offer Price') }}</th>
           <th>{{ $t('Sale Price') }}</th>
           <th>{{ $t('Rating') }}</th>
@@ -176,6 +180,7 @@ onMounted(loadProducts);
       <tbody>
         <tr v-for="item in products" :key="item.id">
           <td class="text-truncate" style="max-width: 220px">{{ resolveProductDisplayName(item) }}</td>
+          <td>{{ (item && item.type) === 'professional' ? $t('Professional') : $t('Standard') }}</td>
           <td>{{ displayValue(item.offerPrice) }}</td>
           <td>{{ displayValue(item.salePrice) }}</td>
           <td>{{ displayValue(item.rating) }}</td>
@@ -199,6 +204,10 @@ onMounted(loadProducts);
         <v-row>
           <v-col cols="12" md="6">
             <v-text-field v-model="form.displayName" :label="$t('Product Name')" variant="outlined" />
+          </v-col>
+          <v-col cols="12" md="6">
+            <v-select v-model="form.type" :label="$t('Product Type')" variant="outlined"
+              :items="[{ title: $t('Standard'), value: 'standard' }, { title: $t('Professional'), value: 'professional' }]" />
           </v-col>
           <v-col cols="12" md="6">
             <v-text-field v-model="form.state" :label="$t('State')" variant="outlined" />

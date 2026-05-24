@@ -40,7 +40,8 @@ const getProduct = computed(() => {
 });
 
 const handleAddToCart = () => {
-  if (store.isModelFormValid && store.isRoiFormValid) {
+  const isStandard = getProduct.value && getProduct.value.type === 'standard';
+  if ((isStandard || store.isModelFormValid) && store.isRoiFormValid) {
     const deepProductCopy = JSON.parse(JSON.stringify(getProduct.value));
     store.AddToCart(deepProductCopy);
   } else {
@@ -50,7 +51,8 @@ const handleAddToCart = () => {
 };
 
 const handlePlaceOrder = () => {
-  if (store.isModelFormValid && store.isRoiFormValid) {
+  const isStandard = getProduct.value && getProduct.value.type === 'standard';
+  if ((isStandard || store.isModelFormValid) && store.isRoiFormValid) {
     store.AddToCart(getProduct.value);
     router.push('/ecommerce/checkout');
   } else {
