@@ -129,6 +129,12 @@ const MainRoutes = {
       path: '/admin/api-keys',
       component: () => import('@/views/apps/admin/AdminApiKeys.vue'),
       meta: { requiresAdmin: true }
+    },
+    {
+      name: 'Admin File Manager',
+      path: '/admin/files',
+      component: () => import('@/views/apps/admin/AdminFileManager.vue'),
+      meta: { requiresAdmin: true }
     }
   ]
 };

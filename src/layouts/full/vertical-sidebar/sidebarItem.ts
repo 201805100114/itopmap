@@ -193,6 +193,12 @@ const sidebarItem: menu[] = [
         icon: CircleIcon,
         to: '/admin/api-keys',
         adminOnly: true
+      },
+      {
+        title: 'File Management',
+        icon: CircleIcon,
+        to: '/admin/files',
+        adminOnly: true
       }
     ]
   },

@@ -78,6 +78,11 @@ export default defineConfig({
         target: config.serverUrl,
         changeOrigin: true,
         rewrite: path => path,
+      },
+      '/uploads': {
+        target: config.serverUrl,
+        changeOrigin: true,
+        rewrite: path => path,
       }
     }
   },
