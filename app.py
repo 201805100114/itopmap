@@ -42,6 +42,10 @@ def create_app():
     upload_root = os.path.abspath(os.path.join(os.path.dirname(__file__), 'uploads'))
     app.config['UPLOAD_FOLDER'] = upload_root
     os.makedirs(os.path.join(upload_root, 'avatars'), exist_ok=True)
+    os.makedirs(os.path.join(upload_root, 'images'), exist_ok=True)
+    os.makedirs(os.path.join(upload_root, 'markdown'), exist_ok=True)
+    os.makedirs(os.path.join(upload_root, 'geodata'), exist_ok=True)
+    os.makedirs(os.path.join(upload_root, 'order_results'), exist_ok=True)
 
     # 鍒濆鍖?SQLAlchemy 鍜?JWTManager
     db.init_app(app)
