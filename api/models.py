@@ -62,7 +62,7 @@ class Product(db.Model):
     __tablename__ = 'products'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(255), nullable=False)
-    image = db.Column(db.String(255), nullable=True)
+    image = db.Column(db.Text, nullable=True)
     state = db.Column(db.String(64), nullable=True)
     description = db.Column(db.Text, nullable=True)
     rating = db.Column(db.Float, nullable=True)
@@ -81,6 +81,10 @@ class Product(db.Model):
     inventory = db.Column(db.String(64), nullable=True)
     product_type = db.Column(db.String(32), default='standard')
 
+    def _image_list(self):
+        raw = self.image or ''
+        return [url.strip() for url in raw.split(',') if url.strip()]
+
     def to_dict(self):
         colors = []
         if self.colors_json:
@@ -88,9 +92,11 @@ class Product(db.Model):
                 colors = json.loads(self.colors_json)
             except Exception:
                 colors = self.colors_json
+        images_list = self._image_list()
         return {
             'id': self.id,
-            'image': self.image or '',
+            'image': images_list[0] if images_list else '',
+            'images': images_list,
             'name': self.name,
             'state': self.state or '',
             'description': self.description or '',
