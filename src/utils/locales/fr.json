@@ -186,6 +186,8 @@
   "Rating": "Note",
   "Popularity": "Popularité",
   "Image URL": "URL de l'image",
+  "Image URLs": "URLs d'images",
+  "Comma-separated multiple image URLs, e.g. /images/a.jpg,/images/b.jpg": "URLs multiples séparées par des virgules, ex. /images/a.jpg,/images/b.jpg",
   "State": "État",
   "Categories": "Catégories",
   "Actions": "Actions",

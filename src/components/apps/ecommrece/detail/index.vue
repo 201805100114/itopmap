@@ -65,7 +65,7 @@ const handlePlaceOrder = () => {
   <div v-if="getProduct">
     <v-row>
       <v-col lg="4" sm="12">
-        <Productimg />
+        <Productimg :images="getProduct.images || []" />
       </v-col>
 
       <v-col lg="8" sm="12">

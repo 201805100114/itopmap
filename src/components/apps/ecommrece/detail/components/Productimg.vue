@@ -1,27 +1,21 @@
 <script setup>
-import { ref, watch, computed } from 'vue';
-import { useEcomStore } from '@/stores/apps/eCommerce/eCommerce';
-import { useRoute, useRouter } from 'vue-router';
-import { Carousel, Slide, Navigation } from 'vue3-carousel';
+import { ref, computed, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 import { useCustomizerStore } from '@/stores/customizer';
+import { Carousel, Slide, Navigation } from 'vue3-carousel';
 import 'vue3-carousel/dist/carousel.css';
 
-const product1 = '/assets/images/e-commerce/road.png';
-const product2 = '/assets/images/e-commerce/urbanwater.png';
-const product3 = '/assets/images/e-commerce/urbangreenspace.png';
-const product4 = '/assets/images/e-commerce/building.jpg';
-const product5 = '/assets/images/e-commerce/customproduct.png';
-const product6 = '/assets/images/e-commerce/urbanvacantland.png';
-const product7 = '/assets/images/e-commerce/agriculturalplots.png';
-const product8 = '/assets/images/e-commerce/tobaccoplants.png';
+const props = defineProps({
+  images: {
+    type: Array,
+    default: () => []
+  }
+});
 
-const store = useEcomStore();
-const route = useRoute();
-const router = useRouter();
 const { xs, sm, md } = useDisplay();
 const customizer = useCustomizerStore();
 const carouselKey = ref(0);
+
 const thumbsToShow = computed(() => {
   if (xs.value) return 3;
   if (sm.value) return 4;
@@ -35,63 +29,26 @@ watch(
     carouselKey.value += 1;
   }
 );
-const slideShow = [
-  {
-    image: product1,
-    id: 1,
-    productId: '1'
-  },
-  {
-    image: product2,
-    id: 2,
-    productId: '2'
-  },
-  {
-    image: product3,
-    id: 3,
-    productId: '3'
-  },
-  {
-    image: product4,
-    id: 4,
-    productId: '4'
-  },
-  {
-    image: product5,
-    id: 5,
-    productId: '5'
-  },
-  {
-    image: product6,
-    id: 6,
-    productId: '6'
-  },
-  {
-    image: product7,
-    id: 7,
-    productId: '7'
-  },
-  {
-    image: product8,
-    id: 8,
-    productId: '8'
-  }
-];
 
-// 监听currentSlide的变化并更新产品信息
-const currentSlide = ref(route.params.id - 1);
-watch(currentSlide, (newVal) => {
-  const newProduct = slideShow[newVal];
-  store.updateid(newProduct.productId);
-  router.push(`/ecommerce/product/detail/${newProduct.productId}`);
+const slideShow = computed(() => {
+  return props.images.map((url, index) => ({
+    image: url,
+    id: index
+  }));
 });
+
+const currentSlide = ref(0);
+
 function slideTo(val) {
   currentSlide.value = val;
 }
+
+const hasImages = computed(() => props.images && props.images.length > 0);
+const showCarousel = computed(() => hasImages.value && props.images.length > 1);
 </script>
 
 <template>
-  <div class="product-carousel">
+  <div v-if="hasImages" class="product-carousel">
     <Carousel
       id="gallery"
       :key="`gallery-${carouselKey}`"
@@ -105,12 +62,13 @@ function slideTo(val) {
         </div>
       </Slide>
 
-      <template #addons>
+      <template v-if="showCarousel" #addons>
         <Navigation />
       </template>
     </Carousel>
 
     <Carousel
+      v-if="showCarousel"
       id="thumbnails"
       :key="`thumbnails-${carouselKey}`"
       :currentSlide="currentSlide"
@@ -121,7 +79,7 @@ function slideTo(val) {
       ref="carousel"
     >
       <Slide v-for="(slide, i) in slideShow" :key="i">
-        <div class="carousel__item cursor-pointer" @click="slideTo(slide.id - 1)">
+        <div class="carousel__item cursor-pointer" @click="slideTo(slide.id)">
           <img alt="product" :src="slide.image" class="w-100" />
         </div>
       </Slide>
@@ -130,6 +88,9 @@ function slideTo(val) {
         <Navigation />
       </template>
     </Carousel>
+  </div>
+  <div v-else class="d-flex align-center justify-center" style="min-height: 200px;">
+    <p class="text-medium-emphasis">No Image</p>
   </div>
 </template>
 <style lang="scss">

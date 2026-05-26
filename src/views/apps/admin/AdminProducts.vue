@@ -95,11 +95,15 @@ const resolveProductDescription = (item) => {
 
 const openEdit = (item) => {
   isEdit.value = true;
+  const imageStr = (item && Array.isArray(item.images) && item.images.length)
+    ? item.images.join(',')
+    : (item?.image || '');
   form.value = {
     ...item,
     name: item?.name || '',
     displayName: resolveProductDisplayName(item),
-    description: resolveProductDescription(item)
+    description: resolveProductDescription(item),
+    image: imageStr
   };
   dialog.value = true;
 };
@@ -228,7 +232,7 @@ onMounted(loadProducts);
             <v-text-field v-model="form.popularity" :label="$t('Popularity')" variant="outlined" />
           </v-col>
           <v-col cols="12">
-            <v-text-field v-model="form.image" :label="$t('Image URL')" variant="outlined" />
+            <v-textarea v-model="form.image" :label="$t('Image URLs')" variant="outlined" :hint="$t('Comma-separated multiple image URLs, e.g. /images/a.jpg,/images/b.jpg')" persistent-hint />
           </v-col>
           <v-col cols="12">
             <v-text-field v-model="form.categories" :label="$t('Categories')" variant="outlined" />

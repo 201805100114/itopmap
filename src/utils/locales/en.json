@@ -183,6 +183,8 @@
   "Rating": "Rating",
   "Popularity": "Popularity",
   "Image URL": "Image URL",
+  "Image URLs": "Image URLs",
+  "Comma-separated multiple image URLs, e.g. /images/a.jpg,/images/b.jpg": "Comma-separated multiple image URLs, e.g. /images/a.jpg,/images/b.jpg",
   "State": "State",
   "Categories": "Categories",
   "Actions": "Actions",

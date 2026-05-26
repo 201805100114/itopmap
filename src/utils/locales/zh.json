@@ -186,6 +186,8 @@
   "Rating": "评分",
   "Popularity": "浏览量",
   "Image URL": "图片地址",
+  "Image URLs": "图片地址（多个）",
+  "Comma-separated multiple image URLs, e.g. /images/a.jpg,/images/b.jpg": "多个图片地址以逗号分隔，如 /images/a.jpg,/images/b.jpg",
   "State": "状态",
   "Categories": "类别",
   "Actions": "操作",
