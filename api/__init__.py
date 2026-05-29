@@ -9,7 +9,7 @@ from .mapsources import MapSources
 from .geoserver import GeoserverConfigAPI
 from .apikeys import ApiKeyConfigAPI
 from .admin import AdminOrders, AdminOrderDetail, AdminOrderResultZip, AdminProducts, AdminProductDetail, AdminArticles, AdminArticleDetail
-from .filemanager import AdminFileList, AdminFileTree, AdminFilePreview
+from .filemanager import AdminFileList, AdminFileTree, AdminFilePreview, AdminFileSave, AdminFileRename
 from .orders import Orders, OrderResultZip
 from .billing import Billing
 from .notifications import Notifications
@@ -39,6 +39,8 @@ api.add_resource(AdminArticleDetail, '/api/admin/articles/<int:article_id>')
 api.add_resource(AdminFileTree, '/api/admin/files/tree')
 api.add_resource(AdminFileList, '/api/admin/files')
 api.add_resource(AdminFilePreview, '/api/admin/files/preview')
+api.add_resource(AdminFileSave, '/api/admin/files/save')
+api.add_resource(AdminFileRename, '/api/admin/files/rename')
 api.add_resource(Billing, '/api/billing')
 api.add_resource(Notifications, '/api/notifications')
 api.add_resource(ProductsList, '/api/products/list')

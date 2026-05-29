@@ -5,6 +5,43 @@ from flask_restful import Resource
 from flask_jwt_extended import jwt_required
 
 from api.admin import _get_admin
+from api.models import Product, Articles, User, Order
+
+
+def _check_file_in_use(rel_path):
+    rel_path = rel_path.replace('\\', '/')
+    if '/' not in rel_path:
+        return False
+
+    products = Product.query.with_entities(Product.image, Product.markdown_path).all()
+    for image_str, md_path in products:
+        if image_str:
+            for url in image_str.split(','):
+                if rel_path in url.strip():
+                    return True
+        if md_path and rel_path in md_path:
+            return True
+
+    articles = Articles.query.with_entities(Articles.image, Articles.markdown, Articles.author_img).all()
+    for img, md, author_img in articles:
+        if img and rel_path in img:
+            return True
+        if md and rel_path in md:
+            return True
+        if author_img and rel_path in author_img:
+            return True
+
+    users = User.query.with_entities(User.avatar).all()
+    for (avatar,) in users:
+        if avatar and rel_path in avatar:
+            return True
+
+    orders = Order.query.with_entities(Order.result_zip_path).all()
+    for (zip_path,) in orders:
+        if zip_path and rel_path in zip_path:
+            return True
+
+    return False
 
 
 def _safe_join(base, relative):
@@ -71,7 +108,8 @@ class AdminFileTree(Resource):
                 'isDir': is_dir,
                 'size': size,
                 'ext': ext,
-                'url': f"/uploads/{rel}"
+                'url': f"/uploads/{rel}",
+                'inUse': _check_file_in_use(rel)
             })
         return results
 
@@ -111,7 +149,8 @@ class AdminFileList(Resource):
                 'size': size,
                 'ext': ext,
                 'path': item_rel,
-                'url': url_path
+                'url': url_path,
+                'inUse': _check_file_in_use(item_rel)
             })
         return jsonify({'status': 'ok', 'data': {'path': rel, 'files': items}})
 
@@ -259,3 +298,69 @@ class AdminFilePreview(Resource):
             return jsonify({'status': 'ok', 'data': {'content': content, 'ext': ext, 'path': rel}})
 
         return jsonify({'status': 'error', 'message': 'Preview not supported for this file type'}), 400
+
+
+class AdminFileSave(Resource):
+    @jwt_required()
+    def put(self):
+        admin, error_resp, status = _get_admin()
+        if not admin:
+            return error_resp, status
+
+        data = request.get_json(silent=True) or {}
+        rel = (data.get('path') or '').strip().replace('\\', '/')
+        content = data.get('content', '')
+        if not rel:
+            return jsonify({'status': 'error', 'message': 'Path is required'}), 400
+        if rel.startswith('/'):
+            rel = rel[1:]
+
+        target = _safe_join(_upload_root(), rel)
+        if not target or not os.path.isfile(target):
+            return jsonify({'status': 'error', 'message': 'File not found'}), 404
+
+        try:
+            with open(target, 'w', encoding='utf-8') as f:
+                f.write(content)
+        except Exception as e:
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+
+        return jsonify({'status': 'ok', 'data': {'path': rel}})
+
+
+class AdminFileRename(Resource):
+    @jwt_required()
+    def put(self):
+        admin, error_resp, status = _get_admin()
+        if not admin:
+            return error_resp, status
+
+        data = request.get_json(silent=True) or {}
+        rel = (data.get('path') or '').strip().replace('\\', '/')
+        new_name = (data.get('newName') or '').strip()
+        if not rel or not new_name:
+            return jsonify({'status': 'error', 'message': 'Path and newName are required'}), 400
+        if rel.startswith('/'):
+            rel = rel[1:]
+
+        target = _safe_join(_upload_root(), rel)
+        if not target or not os.path.exists(target):
+            return jsonify({'status': 'error', 'message': 'File not found'}), 404
+
+        if _check_file_in_use(rel):
+            return jsonify({'status': 'error', 'message': 'This file is in use by the system and cannot be renamed'}), 403
+
+        parent_dir = os.path.dirname(target)
+        new_target = _safe_join(parent_dir, new_name)
+        if not new_target:
+            return jsonify({'status': 'error', 'message': 'Invalid new name'}), 400
+        if os.path.exists(new_target):
+            return jsonify({'status': 'error', 'message': 'A file with that name already exists'}), 409
+
+        try:
+            os.rename(target, new_target)
+        except OSError as e:
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+
+        new_rel = f"{os.path.dirname(rel)}/{new_name}" if os.path.dirname(rel) else new_name
+        return jsonify({'status': 'ok', 'data': {'path': new_rel, 'name': new_name}})
