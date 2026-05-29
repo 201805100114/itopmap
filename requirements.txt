@@ -3,3 +3,4 @@ flask-restful==0.3.10
 flask-cors==5.0.0
 flask_jwt_extended
 flask_sqlalchemy
+pyshp

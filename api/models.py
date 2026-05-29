@@ -267,6 +267,9 @@ class Order(db.Model):
     invoice_json = db.Column(db.Text, nullable=True)
     result_zip_path = db.Column(db.String(255), nullable=True)
     result_zip_name = db.Column(db.String(255), nullable=True)
+    processing_steps = db.Column(db.Text, nullable=True)
+    processing_progress = db.Column(db.Integer, default=0)
+    processing_stage = db.Column(db.String(128), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     def to_dict(self) -> dict:
@@ -298,5 +301,8 @@ class Order(db.Model):
             'invoice': safe_load(self.invoice_json) or {},
             'resultZipName': self.result_zip_name or '',
             'hasResultZip': bool(self.result_zip_path),
+            'processingSteps': safe_load(self.processing_steps) if self.processing_steps else [],
+            'processingProgress': self.processing_progress or 0,
+            'processingStage': self.processing_stage or '',
             'createdAt': self.created_at.isoformat() if self.created_at else None
         }

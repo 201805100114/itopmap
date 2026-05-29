@@ -502,6 +502,9 @@ def create_app():
             'result_zip_path': 'TEXT',
             'result_zip_name': 'TEXT',
             'created_at': 'TEXT',
+            'processing_steps': 'TEXT',
+            'processing_progress': 'INTEGER',
+            'processing_stage': 'TEXT',
         }
         for name, col_type in order_alter_map.items():
             if name not in order_cols:

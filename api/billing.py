@@ -1,4 +1,5 @@
-﻿from flask import jsonify, request
+﻿import json
+from flask import jsonify, request
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
@@ -70,7 +71,10 @@ def _format_orders(orders):
             'price': f"{price:.2f}" if isinstance(price, (int, float)) else (price or ''),
             'status': order.status or 'Submitted',
             'canDownloadResult': bool(order.result_zip_path) and (order.status == 'completed'),
-            'resultZipName': order.result_zip_name or ''
+            'resultZipName': order.result_zip_name or '',
+            'processingSteps': (json.loads(order.processing_steps) if order.processing_steps else []) if order.processing_steps else [],
+            'processingProgress': order.processing_progress or 0,
+            'processingStage': order.processing_stage or ''
         })
     return formatted
 

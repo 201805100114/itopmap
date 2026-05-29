@@ -1,5 +1,6 @@
 import json
 import os
+import threading
 from flask import jsonify, request, current_app, send_file
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
@@ -61,6 +62,11 @@ class Orders(Resource):
         )
         db.session.add(order)
         db.session.commit()
+
+        from .processing import run_processing
+        app_obj = current_app._get_current_object()
+        threading.Thread(target=run_processing, args=(app_obj, order.id), daemon=True).start()
+
         return jsonify({'status': 'ok', 'data': order.to_dict()})
 
 
@@ -85,3 +91,28 @@ class OrderResultZip(Resource):
             return jsonify({'status': 'error', 'message': 'Result zip not found'}), 404
 
         return send_file(file_path, as_attachment=True, download_name=order.result_zip_name or f'order-{order.id}.zip')
+
+
+class OrderProgress(Resource):
+    @jwt_required()
+    def get(self, order_id):
+        user, error_resp, status = _get_user()
+        if not user:
+            return error_resp, status
+
+        order = Order.query.filter_by(id=order_id, user_id=user.id).first()
+        if not order:
+            return jsonify({'status': 'error', 'message': 'Order not found'}), 404
+
+        import json as _json
+        return jsonify({
+            'status': 'ok',
+            'data': {
+                'orderStatus': order.status,
+                'processingStage': order.processing_stage or '',
+                'processingProgress': order.processing_progress or 0,
+                'processingSteps': _json.loads(order.processing_steps) if order.processing_steps else [],
+                'hasResultZip': bool(order.result_zip_path),
+                'resultZipName': order.result_zip_name or ''
+            }
+        })
