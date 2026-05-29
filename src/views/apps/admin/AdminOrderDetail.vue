@@ -64,6 +64,9 @@
               <div class="text-caption text-medium-emphasis mt-2">
                 {{ selectedZipFile?.name || '未选择压缩包' }}
               </div>
+              <v-alert v-if="uploadError" type="error" variant="tonal" density="compact" class="mt-2">
+                {{ uploadError }}
+              </v-alert>
               <div class="d-flex flex-wrap gap-2 mt-3">
                 <v-btn
                   size="small"
@@ -162,6 +165,8 @@ const uploadingZip = ref(false);
 const selectedStatus = ref('');
 const selectedZipFile = ref<File | null>(null);
 const zipInputRef = ref<HTMLInputElement | null>(null);
+const uploadError = ref('');
+const ZIP_MAX_SIZE = 200 * 1024 * 1024;
 const statusOptions = [
   { title: '已提交', value: 'submitted' },
   { title: '处理中', value: 'processing' },
@@ -195,7 +200,7 @@ const updateStatus = async () => {
   if (!selectedStatus.value) return;
   try {
     updating.value = true;
-    const res = await axios.put(`/admin/orders/${route.params.id}`, { status: selectedStatus.value });
+    const res = await axios.put(`/admin/orders/${route.params.id}/result-zip`, { status: selectedStatus.value });
     order.value = res.data?.data ?? order.value;
     selectedStatus.value = order.value?.status || selectedStatus.value;
   } catch (error) {
@@ -206,20 +211,37 @@ const updateStatus = async () => {
 };
 
 const handleZipFileChange = (event: Event) => {
+  uploadError.value = '';
   const target = event.target as HTMLInputElement | null;
   const file = target?.files?.[0] || null;
+  if (!file) {
+    selectedZipFile.value = null;
+    return;
+  }
+  const lowerName = file.name.toLowerCase();
+  if (!lowerName.endsWith('.zip')) {
+    uploadError.value = '仅支持上传 .zip 压缩包。';
+    selectedZipFile.value = null;
+    if (target) target.value = '';
+    return;
+  }
+  if (file.size > ZIP_MAX_SIZE) {
+    uploadError.value = '压缩包过大，请控制在 200MB 以内。';
+    selectedZipFile.value = null;
+    if (target) target.value = '';
+    return;
+  }
   selectedZipFile.value = file;
 };
 
 const uploadResultZip = async () => {
   if (!selectedZipFile.value) return;
   try {
+    uploadError.value = '';
     uploadingZip.value = true;
     const formData = new FormData();
     formData.append('file', selectedZipFile.value);
-    const res = await axios.post(`/admin/orders/${route.params.id}/result-zip`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    });
+    const res = await axios.post(`/admin/orders/${route.params.id}/result-zip`, formData, { timeout: 300000 });
     order.value = res.data?.data ?? order.value;
     selectedZipFile.value = null;
     if (zipInputRef.value) {
@@ -227,6 +249,19 @@ const uploadResultZip = async () => {
     }
   } catch (error) {
     console.error('Failed to upload result zip', error);
+    const status = (error as any)?.response?.status;
+    const message =
+      (error as any)?.response?.data?.message ||
+      (error as any)?.response?.data?.error ||
+      (error as any)?.message ||
+      '上传失败';
+    if (status === 413) {
+      uploadError.value = '压缩包过大，请控制在 200MB 以内。';
+    } else if ((error as any)?.code === 'ERR_NETWORK') {
+      uploadError.value = '网络连接中断，请检查后端服务是否在线并重试。';
+    } else {
+      uploadError.value = message;
+    }
   } finally {
     uploadingZip.value = false;
   }

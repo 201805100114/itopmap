@@ -1,9 +1,18 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import axios from '@/utils/axios';
 import { useI18n } from 'vue-i18n';
+import { useDisplay } from 'vuetify';
 
 const { t } = useI18n();
+const { smAndDown, mobile } = useDisplay();
+
+const drawerOpen = ref(false);
+const showDrawerToggle = computed(() => smAndDown.value);
+
+watch(mobile, (val) => {
+  if (!val) drawerOpen.value = false;
+});
 
 const tree = ref([]);
 const files = ref([]);
@@ -238,54 +247,99 @@ onMounted(async () => {
 
 <template>
   <v-card variant="outlined">
-    <div class="d-flex" style="min-height: 70vh">
-      <!-- Left sidebar: directory tree -->
-      <div class="border-e" style="width: 220px; flex-shrink: 0; overflow-y: auto">
-        <v-list density="compact" nav class="py-0">
-          <v-list-item
-            v-for="dir in tree"
-            :key="dir.path"
-            :active="selectedDir === dir.path"
-            :title="t(dirLabels[dir.name] || dir.name)"
-            :prepend-icon="'mdi-folder'"
-            @click="selectTreeItem(dir)"
-            color="primary"
-          >
-            <template #append>
-              <v-chip size="x-small" variant="flat" color="medium-emphasis" class="bg-grey-lighten-3">{{ dir.count }}</v-chip>
-            </template>
-          </v-list-item>
-        </v-list>
-      </div>
+    <div class="d-flex file-manager-container">
+      <!-- Left sidebar: directory tree (desktop: inline, mobile: overlay drawer) -->
+      <v-navigation-drawer
+        v-if="!showDrawerToggle"
+        permanent
+        location="left"
+        width="220"
+        class="border-e"
+      >
+        <div class="tree-nav">
+          <v-list density="compact" nav class="py-0">
+            <v-list-item
+              v-for="dir in tree"
+              :key="dir.path"
+              :active="selectedDir === dir.path"
+              :title="t(dirLabels[dir.name] || dir.name)"
+              :prepend-icon="'mdi-folder'"
+              @click="selectTreeItem(dir)"
+              color="primary"
+            >
+              <template #append>
+                <v-chip size="x-small" variant="flat" color="medium-emphasis" class="bg-grey-lighten-3">{{ dir.count }}</v-chip>
+              </template>
+            </v-list-item>
+          </v-list>
+        </div>
+      </v-navigation-drawer>
+
+      <v-navigation-drawer
+        v-else
+        v-model="drawerOpen"
+        temporary
+        location="left"
+        width="220"
+      >
+        <div class="tree-nav">
+          <v-list density="compact" nav class="py-0">
+            <v-list-item
+              v-for="dir in tree"
+              :key="dir.path"
+              :active="selectedDir === dir.path"
+              :title="t(dirLabels[dir.name] || dir.name)"
+              :prepend-icon="'mdi-folder'"
+              @click="selectTreeItem(dir); drawerOpen = false"
+              color="primary"
+            >
+              <template #append>
+                <v-chip size="x-small" variant="flat" color="medium-emphasis" class="bg-grey-lighten-3">{{ dir.count }}</v-chip>
+              </template>
+            </v-list-item>
+          </v-list>
+        </div>
+      </v-navigation-drawer>
 
       <!-- Right content area -->
       <div
-        class="flex-grow-1 d-flex flex-column"
+        class="flex-grow-1 d-flex flex-column content-area"
         @dragover="onDragOver"
         @dragleave="onDragLeave"
         @drop="onDrop"
         :class="{ 'bg-primary-lighten-5': uploadDragover }"
-        style="position: relative"
       >
         <!-- Toolbar -->
-        <div class="d-flex align-center pa-3 border-b gap-2" style="flex-shrink: 0">
-          <v-breadcrumbs density="compact" class="px-0 flex-grow-1">
-            <v-breadcrumbs-item
-              v-for="(crumb, i) in breadcrumbs"
-              :key="i"
-              :disabled="i === breadcrumbs.length - 1"
-              @click="navigateTo(crumb.path)"
-              style="cursor: pointer"
-            >
-              {{ t(dirLabels[crumb.name] || crumb.name) }}
-            </v-breadcrumbs-item>
-          </v-breadcrumbs>
-          <v-btn variant="outlined" size="small" prepend-icon="mdi-folder-plus" @click="newFolderDialog = true">
-            {{ $t('New Folder') }}
-          </v-btn>
-          <v-btn color="primary" size="small" prepend-icon="mdi-upload" @click="$refs.fileInput.click()" :loading="loading">
-            {{ $t('Upload') }}
-          </v-btn>
+        <div class="file-toolbar">
+          <div class="file-toolbar-left">
+            <v-btn
+              v-if="showDrawerToggle"
+              icon="mdi-menu"
+              variant="text"
+              size="small"
+              @click="drawerOpen = !drawerOpen"
+              class="mr-1"
+            />
+            <v-breadcrumbs density="compact" class="px-0 breadcrumbs-custom">
+              <v-breadcrumbs-item
+                v-for="(crumb, i) in breadcrumbs"
+                :key="i"
+                :disabled="i === breadcrumbs.length - 1"
+                @click="navigateTo(crumb.path)"
+                style="cursor: pointer"
+              >
+                {{ t(dirLabels[crumb.name] || crumb.name) }}
+              </v-breadcrumbs-item>
+            </v-breadcrumbs>
+          </div>
+          <div class="file-toolbar-actions">
+            <v-btn variant="outlined" size="small" :prepend-icon="smAndDown ? undefined : 'mdi-folder-plus'" :icon="smAndDown ? 'mdi-folder-plus' : undefined" @click="newFolderDialog = true">
+              <span v-if="!smAndDown">{{ $t('New Folder') }}</span>
+            </v-btn>
+            <v-btn color="primary" size="small" :prepend-icon="smAndDown ? undefined : 'mdi-upload'" :icon="smAndDown ? 'mdi-upload' : undefined" @click="$refs.fileInput.click()" :loading="loading">
+              <span v-if="!smAndDown">{{ $t('Upload') }}</span>
+            </v-btn>
+          </div>
           <input ref="fileInput" type="file" multiple style="display:none" @change="handleUpload" />
         </div>
 
@@ -319,7 +373,7 @@ onMounted(async () => {
             <v-col
               v-for="item in files"
               :key="item.path"
-              cols="6" sm="4" md="3" lg="2"
+              cols="6" sm="4" md="3" lg="2" xl="2"
             >
               <v-card
                 variant="outlined"
@@ -367,7 +421,7 @@ onMounted(async () => {
   </v-card>
 
   <!-- Preview dialog -->
-  <v-dialog v-model="previewDialog" max-width="720">
+  <v-dialog v-model="previewDialog" :fullscreen="mobile" max-width="720">
     <v-card>
       <v-card-title class="d-flex align-center">
         <span class="text-truncate">{{ previewTitle }}</span>
@@ -425,6 +479,56 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.file-manager-container {
+  min-height: 70vh;
+  position: relative;
+}
+.tree-nav {
+  height: 100%;
+  overflow-y: auto;
+}
+.content-area {
+  position: relative;
+  min-width: 0;
+}
+.file-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.file-toolbar-left {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.file-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.breadcrumbs-custom {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.breadcrumbs-custom :deep(.v-breadcrumbs) {
+  flex-wrap: nowrap;
+}
+@media (max-width: 600px) {
+  .file-toolbar {
+    padding: 6px 8px;
+    gap: 2px;
+  }
+  .file-toolbar-actions {
+    gap: 2px;
+  }
+}
 .file-card {
   cursor: pointer;
   transition: box-shadow 0.2s;
