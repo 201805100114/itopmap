@@ -33,6 +33,14 @@ const deleteDialog = ref(false);
 const deleteTarget = ref(null);
 const deleteTargetName = ref('');
 const uploadDragover = ref(false);
+const editDialog = ref(false);
+const editFilePath = ref('');
+const editFileName = ref('');
+const editContent = ref('');
+const editSaving = ref(false);
+const renameDialog = ref(false);
+const renameTarget = ref(null);
+const renameNewName = ref('');
 
 const breadcrumbs = computed(() => {
   if (!currentPath.value) return [];
@@ -197,6 +205,69 @@ const previewFile = async (item) => {
     return;
   }
   previewDialog.value = true;
+};
+
+const isEditable = (ext) => {
+  return ['.md', '.txt', '.json', '.csv', '.yaml', '.yml'].includes(ext);
+};
+
+const editFile = async (item) => {
+  try {
+    const res = await axios.get('/admin/files/preview', { params: { path: item.path } });
+    editFilePath.value = item.path;
+    editFileName.value = item.name;
+    editContent.value = res?.data?.data?.content || '';
+    editDialog.value = true;
+  } catch {
+    snackbarText.value = t('Failed to load file content');
+    snackbar.value = true;
+  }
+};
+
+const startRename = (item) => {
+  renameTarget.value = item;
+  renameNewName.value = item.name;
+  renameDialog.value = true;
+};
+
+const doRename = async () => {
+  const newName = renameNewName.value.trim();
+  if (!newName || !renameTarget.value || newName === renameTarget.value.name) {
+    renameDialog.value = false;
+    return;
+  }
+  try {
+    const res = await axios.put('/admin/files/rename', {
+      path: renameTarget.value.path,
+      newName
+    });
+    renameDialog.value = false;
+    snackbarText.value = t('Rename Success');
+    snackbar.value = true;
+    await loadFiles();
+    await loadTree();
+  } catch (err) {
+    snackbarText.value = err?.response?.data?.message || err?.message || t('Rename Failed');
+    snackbar.value = true;
+  }
+};
+
+const saveFile = async () => {
+  editSaving.value = true;
+  try {
+    await axios.put('/admin/files/save', {
+      path: editFilePath.value,
+      content: editContent.value
+    });
+    editDialog.value = false;
+    snackbarText.value = t('File saved successfully');
+    snackbar.value = true;
+  } catch (err) {
+    snackbarText.value = err?.response?.data?.message || err?.message || t('Save failed');
+    snackbar.value = true;
+  } finally {
+    editSaving.value = false;
+  }
 };
 
 const formatSize = (bytes) => {
@@ -395,10 +466,31 @@ onMounted(async () => {
                 </v-card-text>
                 <v-card-actions class="pa-1 justify-end file-actions">
                   <v-btn
+                    v-if="isEditable(item.ext)"
+                    density="compact"
+                    icon="mdi-pencil"
+                    variant="text"
+                    size="x-small"
+                    color="info"
+                    @click.stop="editFile(item)"
+                    :title="$t('Edit')"
+                  />
+                  <v-btn
+                    density="compact"
+                    icon="mdi-rename-box"
+                    variant="text"
+                    size="x-small"
+                    color="warning"
+                    :disabled="item.inUse"
+                    @click.stop="startRename(item)"
+                    :title="item.inUse ? $t('This file is in use and cannot be renamed') : $t('Rename')"
+                  />
+                  <v-btn
                     density="compact"
                     icon="mdi-content-copy"
                     variant="text"
                     size="x-small"
+                    color="success"
                     @click.stop="copyUrl(item.url)"
                     :title="$t('Copy URL')"
                   />
@@ -440,6 +532,48 @@ onMounted(async () => {
       </v-card-text>
       <v-card-actions class="justify-end" v-if="previewUrl">
         <v-btn variant="text" color="primary" @click="copyUrl(previewUrl)">{{ $t('Copy URL') }}</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <!-- Edit dialog -->
+  <v-dialog v-model="editDialog" :fullscreen="mobile" max-width="900">
+    <v-card>
+      <v-card-title class="d-flex align-center">
+        <v-icon class="mr-2">mdi-pencil</v-icon>
+        <span class="text-truncate">{{ editFileName }}</span>
+        <v-spacer />
+        <v-btn icon variant="text" density="compact" @click="editDialog = false">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+      </v-card-title>
+      <v-card-text>
+        <v-textarea
+          v-model="editContent"
+          variant="outlined"
+          hide-details
+          rows="20"
+          style="font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; line-height: 1.6"
+          auto-grow
+        />
+      </v-card-text>
+      <v-card-actions class="justify-end pa-4">
+        <v-btn variant="text" @click="editDialog = false">{{ $t('Cancel') }}</v-btn>
+        <v-btn color="primary" @click="saveFile" :loading="editSaving">{{ $t('Save') }}</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <!-- Rename dialog -->
+  <v-dialog v-model="renameDialog" max-width="400">
+    <v-card>
+      <v-card-title>{{ $t('Rename') }}</v-card-title>
+      <v-card-text>
+        <v-text-field v-model="renameNewName" :label="$t('New Name')" variant="outlined" autofocus @keyup.enter="doRename" />
+      </v-card-text>
+      <v-card-actions class="justify-end">
+        <v-btn variant="text" @click="renameDialog = false">{{ $t('Cancel') }}</v-btn>
+        <v-btn color="primary" @click="doRename">{{ $t('Confirm') }}</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -550,11 +684,7 @@ onMounted(async () => {
   object-fit: contain;
 }
 .file-actions {
-  opacity: 0;
   transition: opacity 0.15s;
-}
-.file-card:hover .file-actions {
-  opacity: 1;
 }
 .preview-content {
   line-height: 1.6;
