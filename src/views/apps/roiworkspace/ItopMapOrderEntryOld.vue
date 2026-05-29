@@ -125,7 +125,7 @@ export default defineComponent({
         };
 
         const handleSubmitOrderBus = () => {
-            router.push('/ecommerce/product/detail/1');
+            router.push('/ecommerce/products');
         };
 
         const handleSpecialcasesBus = () => {

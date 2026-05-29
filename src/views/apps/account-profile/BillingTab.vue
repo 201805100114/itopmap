@@ -1,5 +1,5 @@
-﻿<script setup lang="ts">
-import { ref, onMounted } from 'vue';
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import axios from '@/utils/axios';
 
@@ -10,8 +10,11 @@ const textBank = ref('');
 const textBankaccount = ref('');
 const orders = ref([] as Array<any>);
 const saving = ref(false);
+const expandedOrder = ref<number | null>(null);
 
 const { t } = useI18n();
+
+let pollTimer: ReturnType<typeof setInterval> | null = null;
 
 const fetchBilling = async () => {
   try {
@@ -24,9 +27,27 @@ const fetchBilling = async () => {
     textBank.value = invoice.bankName ?? '';
     textBankaccount.value = invoice.bankAccount ?? '';
     orders.value = data.orders ?? [];
+    startPollingIfNeeded();
   } catch (error) {
     console.error('Failed to load billing info', error);
   }
+};
+
+const hasActiveProcessing = computed(() => {
+  return orders.value.some((o: any) => o.status === 'processing');
+});
+
+const startPollingIfNeeded = () => {
+  if (hasActiveProcessing.value && !pollTimer) {
+    pollTimer = setInterval(fetchBilling, 3000);
+  } else if (!hasActiveProcessing.value && pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+};
+
+const toggleOrderDetail = (orderId: number) => {
+  expandedOrder.value = expandedOrder.value === orderId ? null : orderId;
 };
 
 const handleConfirm = async () => {
@@ -70,7 +91,28 @@ const downloadResultZip = async (history: any) => {
   }
 };
 
+const stageIcon = (step: any) => {
+  if (step.status === 'error') return 'mdi-alert-circle';
+  return 'mdi-check-circle';
+};
+
+const stageColor = (step: any) => {
+  if (step.status === 'error') return 'error';
+  return 'success';
+};
+
+const formatTime = (ts: string) => {
+  if (!ts) return '';
+  return new Date(ts).toLocaleTimeString();
+};
+
 onMounted(fetchBilling);
+onUnmounted(() => {
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+});
 </script>
 
 <template>
@@ -149,7 +191,6 @@ onMounted(fetchBilling);
           <div class="pa-5">
             <h5 class="text-subtitle-1 mt-1">{{ $t('Order History') }}</h5>
           </div>
-
           <v-divider></v-divider>
 
           <v-table class="text-no-wrap">
@@ -164,25 +205,83 @@ onMounted(fetchBilling);
               </tr>
             </thead>
             <tbody>
-              <tr v-for="history in orders" :key="history.id || history.productName">
-                <td>{{ $t(history.productName) }}</td>
-                <td>{{ $t(history.purchasedAt) }}</td>
-                <td>{{ $t(history.paymentType) }}</td>
-                <td>{{ $t(history.price) }}</td>
-                <td>{{ $t(history.status) }}</td>
-                <td>
-                  <v-btn
-                    v-if="history.canDownloadResult"
-                    size="small"
-                    variant="tonal"
-                    color="primary"
-                    @click="downloadResultZip(history)"
-                  >
-                    {{ $t('Download Result Zip') }}
-                  </v-btn>
-                  <span v-else class="text-medium-emphasis">-</span>
-                </td>
-              </tr>
+              <template v-for="history in orders" :key="history.id || history.productName">
+                <tr>
+                  <td>{{ $t(history.productName) }}</td>
+                  <td>{{ $t(history.purchasedAt) }}</td>
+                  <td>{{ $t(history.paymentType) }}</td>
+                  <td>{{ $t(history.price) }}</td>
+                  <td>
+                    <v-chip v-if="history.status === 'completed'" size="small" color="success" variant="tonal">{{ $t('Completed') }}</v-chip>
+                    <v-chip v-else-if="history.status === 'processing'" size="small" color="warning" variant="tonal">{{ $t('Processing') }}</v-chip>
+                    <v-chip v-else-if="history.status === 'cancelled'" size="small" color="error" variant="tonal">{{ $t('Cancelled') }}</v-chip>
+                    <v-chip v-else size="small" variant="tonal">{{ $t('Submitted') }}</v-chip>
+                  </td>
+                  <td>
+                    <div class="d-flex align-center gap-1">
+                      <v-btn
+                        v-if="history.canDownloadResult"
+                        size="small"
+                        variant="tonal"
+                        color="primary"
+                        @click="downloadResultZip(history)"
+                      >
+                        {{ $t('Download Result') }}
+                      </v-btn>
+                      <v-btn
+                        size="small"
+                        variant="text"
+                        icon="mdi-chevron-down"
+                        :class="{ 'rotate-180': expandedOrder === history.id }"
+                        @click="toggleOrderDetail(history.id)"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="expandedOrder === history.id">
+                  <td :colspan="6" class="pa-4">
+                    <div v-if="history.processingSteps && history.processingSteps.length > 0">
+                      <div class="d-flex align-center mb-3">
+                        <span class="text-subtitle-2 mr-3">{{ $t('Processing Progress') }}</span>
+                        <v-progress-circular
+                          v-if="history.status === 'processing'"
+                          indeterminate
+                          size="18"
+                          width="2"
+                          color="warning"
+                          class="mr-2"
+                        />
+                        <v-chip size="x-small" :color="history.processingProgress === 100 ? 'success' : 'warning'">
+                          {{ history.processingProgress }}%
+                        </v-chip>
+                      </div>
+                      <v-timeline density="compact" side="end" truncate-line="start">
+                        <v-timeline-item
+                          v-for="(step, idx) in history.processingSteps"
+                          :key="idx"
+                          :dot-color="stageColor(step)"
+                          :icon="stageIcon(step)"
+                          size="x-small"
+                        >
+                          <div class="d-flex flex-column">
+                            <span class="text-body-2 font-weight-medium">{{ step.stage || step.description }}</span>
+                            <span class="text-caption text-medium-emphasis">{{ formatTime(step.timestamp) }}</span>
+                          </div>
+                        </v-timeline-item>
+                      </v-timeline>
+                    </div>
+                    <div v-else-if="history.status === 'processing' || history.status === 'submitted'" class="text-center py-4">
+                      <v-progress-circular v-if="history.status === 'processing'" indeterminate color="warning" class="mb-2" />
+                      <p class="text-medium-emphasis text-body-2">
+                        {{ history.status === 'processing' ? $t('Processing your order, please wait...') : $t('Order submitted, waiting for processing') }}
+                      </p>
+                    </div>
+                    <div v-else class="text-center py-4">
+                      <p class="text-medium-emphasis text-body-2">{{ $t('No processing details available') }}</p>
+                    </div>
+                  </td>
+                </tr>
+              </template>
             </tbody>
           </v-table>
         </v-card>
@@ -190,3 +289,9 @@ onMounted(fetchBilling);
     </v-col>
   </v-row>
 </template>
+
+<style scoped>
+.rotate-180 {
+  transform: rotate(180deg);
+}
+</style>
