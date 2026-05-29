@@ -1,4 +1,4 @@
 1. cmd执行
 "D:\personalfiles\itopmap\backend\itopmap-order-system-vue3-vuetify3-server\.venv\Scripts\activate.bat"
 2. 
-flask run --host 0.0.0.0
+python -m flask run --host 0.0.0.0
