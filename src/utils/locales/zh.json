@@ -368,5 +368,17 @@
   "Product Type": "产品类型",
   "Professional": "专业版",
   "Standard": "标准版",
-  "Type": "类型"
+  "Type": "类型",
+  "WeChat Login": "微信登录",
+  "or": "或",
+  "WeChat login not configured": "微信登录未配置",
+  "WeChat Config Management": "微信登录配置",
+  "WeChat Config Description": "管理员可以在这里配置微信开放平台的 App ID 和 App Secret。配置完成后启用即可在登录页面使用微信扫码登录。",
+  "WeChat App ID": "微信 App ID",
+  "WeChat App ID Hint": "从微信开放平台获取的 AppID。",
+  "WeChat App Secret": "微信 App Secret",
+  "WeChat App Secret Hint": "从微信开放平台获取的 AppSecret。",
+  "WeChat Redirect URI": "微信回调地址",
+  "WeChat Redirect URI Hint": "微信 OAuth 授权后的回调地址，需与微信开放平台配置一致。",
+  "Enable WeChat Login": "启用微信登录"
 }

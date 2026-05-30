@@ -199,6 +199,12 @@ const sidebarItem: menu[] = [
         icon: CircleIcon,
         to: '/admin/files',
         adminOnly: true
+      },
+      {
+        title: 'WeChat Config Management',
+        icon: CircleIcon,
+        to: '/admin/wechat-config',
+        adminOnly: true
       }
     ]
   },

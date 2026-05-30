@@ -366,5 +366,17 @@
   "Product Type": "Product Type",
   "Professional": "Professional",
   "Standard": "Standard",
-  "Type": "Type"
+  "Type": "Type",
+  "WeChat Login": "WeChat Login",
+  "or": "or",
+  "WeChat login not configured": "WeChat login is not configured",
+  "WeChat Config Management": "WeChat Config Management",
+  "WeChat Config Description": "Admins can configure the WeChat Open Platform App ID and App Secret here. Once configured and enabled, users can log in via WeChat QR code scan on the login page.",
+  "WeChat App ID": "WeChat App ID",
+  "WeChat App ID Hint": "AppID obtained from WeChat Open Platform.",
+  "WeChat App Secret": "WeChat App Secret",
+  "WeChat App Secret Hint": "AppSecret obtained from WeChat Open Platform.",
+  "WeChat Redirect URI": "WeChat Redirect URI",
+  "WeChat Redirect URI Hint": "The callback URL after WeChat OAuth authorization, must match the WeChat Open Platform configuration.",
+  "Enable WeChat Login": "Enable WeChat Login"
 }

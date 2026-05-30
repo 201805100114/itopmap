@@ -363,5 +363,17 @@
   "Product Type": "Type de produit",
   "Professional": "Professionnel",
   "Standard": "Standard",
-  "Type": "Type"
+  "Type": "Type",
+  "WeChat Login": "Connexion WeChat",
+  "or": "ou",
+  "WeChat login not configured": "Connexion WeChat non configurée",
+  "WeChat Config Management": "Configuration WeChat",
+  "WeChat Config Description": "Les administrateurs peuvent configurer ici l'App ID et l'App Secret de la plateforme WeChat. Une fois configuré et activé, les utilisateurs peuvent se connecter via un code QR WeChat sur la page de connexion.",
+  "WeChat App ID": "WeChat App ID",
+  "WeChat App ID Hint": "AppID obtenu depuis la plateforme ouverte WeChat.",
+  "WeChat App Secret": "WeChat App Secret",
+  "WeChat App Secret Hint": "AppSecret obtenu depuis la plateforme ouverte WeChat.",
+  "WeChat Redirect URI": "URI de redirection WeChat",
+  "WeChat Redirect URI Hint": "L'URL de rappel après l'autorisation OAuth WeChat, doit correspondre à la configuration de la plateforme WeChat.",
+  "Enable WeChat Login": "Activer la connexion WeChat"
 }

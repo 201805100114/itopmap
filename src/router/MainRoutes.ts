@@ -135,6 +135,12 @@ const MainRoutes = {
       path: '/admin/files',
       component: () => import('@/views/apps/admin/AdminFileManager.vue'),
       meta: { requiresAdmin: true }
+    },
+    {
+      name: 'Admin WeChat Config',
+      path: '/admin/wechat-config',
+      component: () => import('@/views/apps/admin/AdminWeChatConfig.vue'),
+      meta: { requiresAdmin: true }
     }
   ]
 };
