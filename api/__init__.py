@@ -17,6 +17,7 @@ from .products import ProductsList, ProductView
 from .upload import UploadAvatar
 from .changepassword import ChangePassword
 from .updateaccount import UpdateAccount
+from .wechat import WeChatAuthUrl, WeChatCallback, WeChatConfigAPI
 
 api_blueprint = Blueprint('api', __name__)
 api = Api(api_blueprint)
@@ -54,6 +55,9 @@ api.add_resource(ArticleAPI, '/api/get-article')
 api.add_resource(ChangePassword, '/api/change-password')
 api.add_resource(UpdateAccount, '/api/update-account')
 
+api.add_resource(WeChatAuthUrl, '/api/wechat/auth-url')
+api.add_resource(WeChatCallback, '/api/wechat/callback')
+api.add_resource(WeChatConfigAPI, '/api/wechat-config')
 
 
 

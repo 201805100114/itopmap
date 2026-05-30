@@ -170,6 +170,7 @@ class User(db.Model):
     location = db.Column(db.String(128), nullable=True)
     phone = db.Column(db.String(64), nullable=True)
     role = db.Column(db.String(32), nullable=True)
+    wechat_openid = db.Column(db.String(128), nullable=True, unique=True)
     tax_id = db.Column(db.String(128), nullable=True)
     company_address = db.Column(db.String(255), nullable=True)
     invoice_phone = db.Column(db.String(64), nullable=True)
@@ -212,6 +213,23 @@ class ApiKeyConfig(db.Model):
         return {
             'maptilerKey': self.maptiler_key or '',
             'bingKey': self.bing_key or ''
+        }
+
+
+class WeChatConfig(db.Model):
+    __tablename__ = 'wechat_configs'
+    id = db.Column(db.Integer, primary_key=True)
+    app_id = db.Column(db.String(255), nullable=True)
+    app_secret = db.Column(db.String(255), nullable=True)
+    redirect_uri = db.Column(db.String(512), nullable=True)
+    enabled = db.Column(db.Boolean, default=False)
+
+    def to_dict(self):
+        return {
+            'appId': self.app_id or '',
+            'appSecret': self.app_secret or '',
+            'redirectUri': self.redirect_uri or '',
+            'enabled': bool(self.enabled)
         }
 
 

@@ -63,7 +63,7 @@ def create_app():
     def missing_token_callback(error):
         return jsonify({'status': 'error', 'message': 'Missing token'}), 401
 
-    from api.models import User, Order, Articles, Product, Address, MapSource, GeoserverConfig, ApiKeyConfig
+    from api.models import User, Order, Articles, Product, Address, MapSource, GeoserverConfig, ApiKeyConfig, WeChatConfig
     with app.app_context():
         db.create_all()
         db.session.execute(text(
@@ -114,7 +114,11 @@ def create_app():
         db.session.execute(text("UPDATE users SET notify_user_survey = 0 WHERE notify_user_survey IS NULL"))
         db.session.execute(text("UPDATE users SET role = 'user' WHERE role IS NULL OR role = ''"))
 
-        
+        if 'wechat_openid' not in cols:
+            db.session.execute(text("ALTER TABLE users ADD COLUMN wechat_openid TEXT"))
+        db.session.commit()
+
+
         db.session.execute(text(
             "CREATE TABLE IF NOT EXISTS articles ("
             "id INTEGER PRIMARY KEY, "
@@ -458,6 +462,36 @@ def create_app():
             demo = ApiKeyConfig(
                 maptiler_key='Cu3bL37pjXVABGgRSQIg',
                 bing_key='Ap6C9v07RcZwF0c2xvFpgd6XPXzy6Azh_xLIGzzC-u7thP3C7vuRKB0-rNNXN_4M'
+            )
+            db.session.add(demo)
+            db.session.commit()
+
+        db.session.execute(text(
+            "CREATE TABLE IF NOT EXISTS wechat_configs ("
+            "id INTEGER PRIMARY KEY, "
+            "app_id TEXT, "
+            "app_secret TEXT, "
+            "redirect_uri TEXT, "
+            "enabled INTEGER"
+            ")"
+        ))
+        wechat_cols = {row[1] for row in db.session.execute(text("PRAGMA table_info(wechat_configs)"))}
+        wechat_alter_map = {
+            'app_id': 'TEXT',
+            'app_secret': 'TEXT',
+            'redirect_uri': 'TEXT',
+            'enabled': 'INTEGER',
+        }
+        for name, col_type in wechat_alter_map.items():
+            if name not in wechat_cols:
+                db.session.execute(text(f"ALTER TABLE wechat_configs ADD COLUMN {name} {col_type}"))
+
+        if WeChatConfig.query.count() == 0:
+            demo = WeChatConfig(
+                app_id='',
+                app_secret='',
+                redirect_uri='http://localhost:5000/auth/callback',
+                enabled=False
             )
             db.session.add(demo)
             db.session.commit()
